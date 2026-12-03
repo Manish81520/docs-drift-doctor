@@ -1,0 +1,10 @@
+session_id,date,stage,task,interface,model_identifier,reasoning_effort,selection_justification,outcome,evidence
+SETUP-001,2026-12-02,project setup,initialize project context,Codex desktop,unknown,unknown,unknown,documentation initialized,SESSION_LOG.md
+SETUP-002,2026-12-02,project setup,consolidate project documentation,Codex desktop,unknown,unknown,unknown,documentation consolidated,SESSION_LOG.md
+SETUP-003,2026-12-03,project setup,configure design skills,Codex desktop,unknown,unknown,unknown,skills installed and discovery checked,SESSION_LOG.md
+UNDERSTAND-001,2026-12-03,Understand,problem and feasibility research,Codex desktop,unknown,unknown,unknown,research and MVP recommendation recorded,SESSION_LOG.md
+UNDERSTAND-002,2026-12-03,Understand,human-directed scope refinement,Codex desktop,unknown,unknown,unknown,priorities and acceptance criteria recorded,SESSION_LOG.md
+PLAN-001,2026-12-03,Plan,prepare dependency-ordered backlog,Codex desktop,unknown,unknown,unknown,proposed backlog and estimates recorded,SESSION_LOG.md
+DESIGN-001,2026-12-03,Design,finalize P0 architecture and dark design,Codex desktop,unknown,unknown,inherited active model for architecture and design synthesis; no model-selection call,architecture and three-skill design specification recorded; awaiting Build approval,SESSION_LOG.md
+BUILD-001,2026-12-03,Build,B02 runnable application foundation,Codex desktop,unknown,unknown,inherited active model for integrated implementation and debugging; no model-selection call,clean install and full checks passed; live browser connectivity verified; awaiting B03 direction,SESSION_LOG.md
+RELEASE-001,2026-12-03,repository management,organize commits and push,Codex desktop,unknown,unknown,inherited active model for repository inspection and Git operations; no model-selection call,three commits and push requested; verify actual results in Git,SESSION_LOG.md

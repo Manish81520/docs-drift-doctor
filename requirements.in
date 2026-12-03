@@ -1,0 +1,9 @@
+# Runtime. Parsing/execution packages will be added only when used.
+fastapi
+uvicorn
+# Development and lock generation.
+httpx
+pytest
+ruff
+mypy
+pip-tools
