@@ -1,5 +1,29 @@
 # Dark-first product design
 
+## Current prototype — superseding visual specification
+
+The human requested a frontend evaluation before backend work, then explicitly requested a darker palette with gradients. This section supersedes the earlier palette, no-gradient/no-font-download rules and B02-only implementation status below; those are retained as historical design rationale, not current constraints. Functional P0 requirements remain unchanged.
+
+The implemented identity is an editorial document workspace: charcoal/navy surfaces, Newsreader headings, system sans interface/prose and monospace code. Newsreader is self-hosted under `web/public/fonts/` with its OFL license, downloaded from the official Google Fonts repository. An original document/check mark accompanies the wordmark. No decorative imagery or animation library.
+
+Current CSS tokens: canvas `#0D1018`, chrome `#111621`, document `#151B28`, raised `#202A3A`, divider `#303C51`, control `#7C8DA8`, text `#E9EDF5`, muted `#AAB7CC`, accent `#A2D6FA`, warning `#E9BF82`, error `#EFA89D`, success `#94D7C3`. Primary actions blend `#A6E0F4` → `#9FB9F5` with dark text; navy gradients appear on welcome/splash and workflow chrome. Reading/code surfaces stay solid. Earlier contrast figures below apply only to their historical palette, not this one; no current full accessibility conformance is claimed.
+
+At ≥1200px the workspace uses a 218px explorer, flexible reader and 330px evidence inspector (240/360px rails at ≥1600px). At 800–1199px files move to a dialog; below 800px evidence replaces the document with a Back action. Toolbars wrap at narrow widths. Actual Markdown includes headings, tables, code, safe links and line-linked DD001/DD002 annotations. Rendered/source views, filters and file/finding selection are functional.
+
+All repository contents, scan findings, execution, verification and CI outcomes are explicitly simulated. The connection form only labels a bundled fixture. The initial splash advances after a local module load without a forced branding delay; welcome can replay it. Four scenarios expose drift, clean contract data, zero supported examples and loading failure. Real health is isolated under Service status. A patch edit clears approval/results; two successful simulated repairs accumulate in memory. Refresh discards prototype state; JSON export is labeled SIMULATION ONLY. No real PR/CI/repository action is offered.
+
+Skill order: `$design-taste-frontend` established composition/type/product-led copy → `$impeccable` written critique/craft floor guided states, focus and responsiveness → `$emil-design-eng` and `$animate` frequency/purpose guidance constrained motion to 120ms primary-button press feedback. Frequent navigation is immediate; reduced motion removes authored transitions/transforms. Gradients are static. Native dialogs handle modality/Escape and restore focus; stable Markdown component identities preserve annotation focus.
+
+| Before | After | Why |
+| --- | --- | --- |
+| Async repair opening lost its trigger focus | Capture the trigger before loading; restore after closing | Keyboard continuity |
+| Desktop selection hid the document after narrowing | Set focused evidence mode only at the mobile breakpoint | Predictable responsive navigation |
+| Recreated Markdown render functions remounted annotations | Stable renderer components with document context | Preserve focused controls during state updates |
+
+TasteSkill marketing effects, random palette dealing and bans on mock labels were overridden by the human's app/explicit-mock requirements. Impeccable's extra snapshot documents were not created. Two independent reviewers were authorized and attempted, but account usage limits prevented completed reports; no score, CLI clean verdict or overlay is claimed. Browser screenshots and tests are genuine; full screen-reader/zoom review remains open. See [session evidence](evidence/SESSION_LOG.md#build-002--2026-12-07-asiakolkata). Stop for visual approval.
+
+## Historical Design-stage specification (superseded where noted above)
+
 ## Authority and direction
 
 The human authorized Design on 2026-12-03 and explicitly replaced the earlier light-first direction, then approved Build entry for the foundation. **Dark mode is the default and the only mandatory visual preference.** Prior white/gray palettes, named-product styling references and dashboard compositions are historical inspiration only, not constraints. B02 implements only the identity/welcome foundation and genuine service status; the document workspace and full splash/bootstrap flow below remain future work. Product requirements remain in [PRODUCT.md](PRODUCT.md), technical behavior in [ARCHITECTURE.md](ARCHITECTURE.md), delivery tasks in [DEVELOPMENT.md](DEVELOPMENT.md).

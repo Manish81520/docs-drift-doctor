@@ -8,6 +8,8 @@ The intended workflow is **Detect → Reproduce → Repair → Verify → Protec
 
 ## Current status
 
+The interactive frontend prototype is now available through the commands below. Open the drifted demo, scan, select DD001/DD002, reproduce, review/approve a repair, simulate verification and preview CI protection. Clean, empty and loading-error scenarios are also available. **Every documentation workflow result is mock data; only Service status performs real backend requests.** Repository URLs are labels only, repairs remain in memory and refresh discards them. Backend business implementation awaits visual approval.
+
 The B02 foundation runs: React/TypeScript/Vite frontend, FastAPI backend, real health connectivity and a dark responsive shell. **No documentation scanning, demo execution, repair or verification business features exist yet.** Health means service availability, not documentation correctness. See [DEVELOPMENT.md](DEVELOPMENT.md) for the next task and gate, [ARCHITECTURE.md](ARCHITECTURE.md) for contracts, and [session evidence](evidence/SESSION_LOG.md#build-001--2026-12-03-asiakolkata) for actual checks.
 
 ## Install and run
@@ -27,7 +29,7 @@ Open [the app](http://127.0.0.1:5173/). The frontend proxies `/api` to [the back
 
 ### Configuration and troubleshooting
 
-Defaults work without `.env`. To customize, copy `.env.example` to `.env` only if you do not already have one, then edit its plain `KEY=value` entries. Shell variables override `.env`; unknown keys, invalid ports and equal frontend/backend ports are rejected. No `VITE_*` secret variables or dotenv dependency are used.
+Defaults work without `.env`. To customize, create or edit a root `.env` using the plain `KEY=value` entries in the table below; preserve any existing values. The human removed `.env.example` during restructuring. Shell variables override `.env`; unknown keys, invalid ports and equal frontend/backend ports are rejected. No `VITE_*` secret variables or dotenv dependency are used.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -59,6 +61,8 @@ make check
 | `make test-e2e` | Chromium with real temporary services on ports 18731/18732; stops them afterward |
 
 Browser tests check live health refresh, simulated network/HTTP failure and recovery, keyboard entry, reduced-motion mode and overflow at 1440/1024/768/390/320px. They retain failure traces and desktop/mobile screenshots under ignored `web/test-results/`. They do not establish full accessibility conformance or business-workflow correctness.
+
+They also exercise the complete mock repair journey, failed verification, approval invalidation, cumulative repairs, CI preview, filters, dialogs and scenario recovery. To test an already-running development app without starting a second Vite instance: `DDD_E2E_BASE_URL=http://127.0.0.1:5173 npm --prefix web run test:e2e`. Normal `make check` still starts its own temporary services, so stop `make dev` first.
 
 Check HTTP directly while `make dev` is running:
 
