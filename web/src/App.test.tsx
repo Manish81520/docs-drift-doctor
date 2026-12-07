@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
-import { App } from './App'
+import { ServiceStatus as App } from './ServiceStatus'
 
 const response = { service: 'docs-drift-doctor', status: 'ready', version: 'test-version',
   checked_at: '2026-12-03T06:00:00Z', uptime_seconds: 12, request_id: 'test-request' }
