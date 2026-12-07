@@ -127,6 +127,32 @@
 - The human requested multiple commits and a push. Grouped the existing changes into the interactive prototype, Chromium coverage, and documentation with captured evidence. The first two commits are `6d8a91e` and `013585d`. Remote `main` matched the previous local baseline before publication. Consult Git for the push result and final commit ID.
 - Codex desktop used `gpt-6.2-sol` with the inherited setting. Reasoning effort is unknown. Please confirm it if available. Git and terminal checks verified lint, type checking, build, 11 Python tests and 15 frontend tests. The seven browser results above are from the prototype session. Preserved the upstream font license verbatim, including its trailing whitespace.
 
+## BUILD-003 — 2026-12-07 (Asia/Kolkata)
+
+Human-directed polish for visual approval, capped at three observed defects. In local Chromium, opening the contract before reviewing a repair showed JSON in the Markdown preview. The JSON reader also offered two controls for the same view. On mobile, activating the workspace skip link from evidence left focus on the page body.
+
+- Applied TasteSkill hierarchy guidance to reserve the view switch for Markdown and label the contract “JSON source”. Used Impeccable’s polish and craft-floor references to review both widths and the skip destination. Its installed-only context probe returned 127. Applied Emil’s interaction guidance to preserve immediate native keyboard navigation to the visible evidence panel. The repair dialog now renders the finding’s document even when another file is open.
+- `make dev` initially hit the existing Vite lock. Port 5173 served the before inspection, then refused the first test run. A fresh `make dev` served the finished prototype on port 5174. `DDD_E2E_BASE_URL=http://127.0.0.1:5174 npm --prefix web run test:e2e -- prototype.spec.ts` passed all four Chromium scenarios, including both repairs, simulated CI failure and recovery, keyboard focus, and responsive widths 320–1440px. The mock journey test observed no business network requests. A separate Chromium capture checked the simulated evidence label and a 0s primary-action transition under reduced motion.
+- Frontend lint, typecheck, production build and all 15 unit tests passed. Vite warned about the existing mixed static/dynamic fixture import. Reviewed the [desktop workspace](BUILD-003-desktop.png) and [mobile inspector](BUILD-003-mobile.png). Screen-reader and physical-device testing remain open. Changes are uncommitted. Visual approval remains the gate.
+- Used the inherited Codex desktop model for component edits and browser verification. Exact reasoning effort was unavailable. Human confirmation is welcome if visible in the client.
+
+## BUILD-004 — 2026-12-07 (Asia/Kolkata)
+
+The human approved U02's visuals and authorized B03 only. Initial Git status showed pending U02 component, style, browser test, screenshot and evidence edits. Preserved them. Added an isolated FastAPI app, pinned OpenAPI export and three Markdown inputs. The UI fixture informed names and examples. A separate test-owned CSV supplies seven hand-authored file/line labels, and test code independently specifies the expected payload and fixed GET paths.
+
+| Local command | Observed result |
+| --- | --- |
+| `.venv/bin/python -m pytest -q backend/tests/test_widgets_demo.py` | 3 passed. Stale GET returned 404. Corrected GET returned 200 with exactly the integer ID 42, name Desk lamp and boolean in_stock true. Served contract equaled the pin. All seven labeled request lines matched. |
+| `.venv/bin/python -m pytest -q` | 14 passed including the three new tests. Both pytest runs emitted the existing Starlette TestClient HTTPX deprecation warning. |
+| `make lint` | Ruff lint and format plus frontend ESLint passed. |
+| `make typecheck` | Strict mypy and TypeScript passed. |
+
+TestClient used the actual ASGI app in process. The DD002 POST and unsupported query remained unexecuted. No live-server, browser or detector checks ran. Used the inherited Codex model for local implementation, fixture authoring and verification. Exact runtime model identifier and reasoning effort were unobservable; human confirmation welcome. No dependencies or commits added. Await B04 approval.
+
+## RELEASE-003 — 2026-12-07 (Asia/Kolkata)
+
+The human requested commits grouped by implementation and a push to the configured repository. Prepared separate U02 polish, B03 demo and approval/evidence commits on main. Rechecked lint, types, 14 Python tests and 15 frontend tests. The Python run reported the known TestClient deprecation warning. Removed a duplicated B03 log entry before publication. B04 remains gated. The inherited model and reasoning setting were not independently observable.
+
 ## Recording future sessions (template)
 
 For each material session capture: identifier, date/time zone, lifecycle stage and task; actual prompt or safe link; interface, actual model identifier, reasoning effort and selection rationale; capabilities used; expected and actual outcome; changed files, commands and verification; human intervention, rejected recommendations, limitations, commit SHA or uncommitted status, and lessons. Mark unknowns honestly and redact sensitive data. Stage coverage is established by real sessions, not empty directories. Candidate capabilities are optional, not a checklist to manufacture.
