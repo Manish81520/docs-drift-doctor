@@ -26,6 +26,9 @@ import { useWorkflow } from './hooks/useWorkflow'
 export function App() {
   const wf = useWorkflow()
   const { workspace, busy } = wf
+  const repairFile = wf.modal === 'repair'
+    ? workspace?.files.find((item) => item.path === wf.finding?.file)
+    : undefined
 
   // ---------- Splash ----------
   if (wf.screen === 'splash') return <Splash onEnter={() => wf.navigate('welcome')} />
@@ -47,6 +50,7 @@ export function App() {
     <>
       <Masthead
         busy={!!busy}
+        mobileEvidence={wf.screen === 'workspace' && wf.mobileEvidence}
         onHome={() => wf.navigate('welcome')}
         onServiceStatus={() => wf.setModal('service')}
       />
@@ -119,10 +123,12 @@ export function App() {
                         <Icon name="file" size={15} />
                         {wf.file.path}
                       </span>
-                      <div className="view-switch small">
-                        <button aria-pressed={!wf.source} onClick={() => wf.setSource(false)}>Rendered</button>
-                        <button aria-pressed={wf.source} onClick={() => wf.setSource(true)}>Source</button>
-                      </div>
+                      {wf.file.kind === 'json' ? <span>JSON source</span> : (
+                        <div className="view-switch small">
+                          <button aria-pressed={!wf.source} onClick={() => wf.setSource(false)}>Rendered</button>
+                          <button aria-pressed={wf.source} onClick={() => wf.setSource(true)}>Source</button>
+                        </div>
+                      )}
                     </div>
                     <Document
                       file={wf.file}
@@ -203,8 +209,8 @@ export function App() {
         />
       )}
 
-      {wf.modal === 'repair' && wf.finding && wf.file && (
-        <RepairModal wf={wf} finding={wf.finding} file={wf.file} />
+      {wf.modal === 'repair' && wf.finding && repairFile && (
+        <RepairModal wf={wf} finding={wf.finding} file={repairFile} />
       )}
     </>
   )

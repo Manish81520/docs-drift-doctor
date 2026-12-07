@@ -6,14 +6,16 @@ import { Mark } from '../ui'
 
 type MastheadProps = {
   busy: boolean
+  mobileEvidence: boolean
   onHome: () => void
   onServiceStatus: () => void
 }
 
-export function Masthead({ busy, onHome, onServiceStatus }: MastheadProps) {
+export function Masthead({ busy, mobileEvidence, onHome, onServiceStatus }: MastheadProps) {
   return (
     <>
-      <a className="skip-link" href="#main">Skip to workspace</a>
+      <a className={mobileEvidence ? 'skip-link skip-document' : 'skip-link'} href="#main">Skip to workspace</a>
+      {mobileEvidence && <a className="skip-link skip-evidence" href="#evidence">Skip to evidence</a>}
 
       {/* ---------- Header ---------- */}
       <header className="masthead">

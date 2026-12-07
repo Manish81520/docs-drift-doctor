@@ -21,6 +21,7 @@ type InspectorProps = {
 export function Inspector({ wf, workspace }: InspectorProps) {
   return (
     <aside
+      id="evidence"
       tabIndex={-1}
       className={`inspector ${wf.mobileEvidence ? 'mobile-visible' : ''}`}
       aria-label="Contextual evidence"

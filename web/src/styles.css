@@ -231,6 +231,13 @@ small,.fine-print {
 .skip-link:focus {
   transform:none
 }
+.skip-evidence {
+  display:none
+}
+@media(max-width:799px) {
+  .skip-document { display:none }
+  .skip-evidence { display:block }
+}
 .masthead {
   height:68px;
   padding:0 28px;
