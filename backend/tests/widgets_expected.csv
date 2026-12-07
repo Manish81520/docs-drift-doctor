@@ -1,0 +1,8 @@
+file,line,request,expected_status
+broken/quickstart.md,6,GET /v1/widget/42,DD001
+broken/quickstart.md,12,POST /v1/widgets/42,DD002
+broken/quickstart.md,18,GET /v1/widgets/42,contract_match
+clean/quickstart.md,6,GET /v1/widgets/42,contract_match
+clean/quickstart.md,12,GET /v1/widgets/42,contract_match
+clean/quickstart.md,18,GET /v1/widgets/42,contract_match
+unsupported/quickstart.md,6,GET /v1/widgets/42?fields=name,unsupported
