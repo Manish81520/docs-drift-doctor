@@ -1,9 +1,11 @@
 import { defineConfig } from '@playwright/test'
 
+const existingApp = process.env.DDD_E2E_BASE_URL
+
 export default defineConfig({
   testDir: './e2e',
-  use: { baseURL: 'http://127.0.0.1:18732', browserName: 'chromium', trace: 'retain-on-failure' },
-  webServer: {
+  use: { baseURL: existingApp ?? 'http://127.0.0.1:18732', browserName: 'chromium', trace: 'retain-on-failure' },
+  webServer: existingApp ? undefined : {
     command: 'make dev',
     cwd: '..',
     url: 'http://127.0.0.1:18732',
