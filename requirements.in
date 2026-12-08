@@ -1,5 +1,6 @@
 # Runtime. Parsing/execution packages will be added only when used.
 fastapi
+markdown-it-py
 uvicorn
 # Development and lock generation.
 httpx
