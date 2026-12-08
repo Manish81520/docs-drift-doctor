@@ -8,9 +8,9 @@ The intended workflow is **Detect → Reproduce → Repair → Verify → Protec
 
 ## Current status
 
-The interactive frontend prototype is now available through the commands below. Open the drifted demo, scan, select DD001/DD002, reproduce, review/approve a repair, simulate verification and preview CI protection. Clean, empty and loading-error scenarios are also available. **Every documentation workflow result is mock data; only Service status performs real backend requests.** Repository URLs are labels only, repairs remain in memory and refresh discards them. The human approved the prototype visuals. The separate Widgets demo below supplies the first backend fixtures.
+Open **Open broken Widget fixture** or **Open clean Widget fixture**, then **Scan fixture**. The local backend reads pinned Markdown and OpenAPI bytes, runs the B04 detector and returns static contract evidence. Select an inline annotation or a Diagnostics entry to inspect its source and contract location. The source view preserves request line numbers. Later workflow stages are disabled in fixture mode.
 
-The B02 foundation runs: React/TypeScript/Vite frontend, FastAPI backend, real health connectivity and a dark responsive shell. The standalone Python detector compares named Markdown byte strings with OpenAPI 3.1.0 bytes. Run its fixture and boundary checks with `.venv/bin/python -m pytest -q backend/tests/test_detection.py`. Results describe contract agreement only. The interactive workflow still uses the mock provider. Health means service availability, not documentation correctness. See [DEVELOPMENT.md](DEVELOPMENT.md) for the next task and gate, [ARCHITECTURE.md](ARCHITECTURE.md) for contracts, and [session evidence](evidence/SESSION_LOG.md#build-001--2026-12-03-asiakolkata) for actual checks.
+**Open demo workspace** still opens the separate mock workflow for simulated reproduction, repair, verification and CI. Service status checks backend availability. See [DEVELOPMENT.md](DEVELOPMENT.md) for the current gate.
 
 ## Install and run
 

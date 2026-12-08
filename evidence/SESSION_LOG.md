@@ -174,6 +174,20 @@ No detector execution of examples, UI integration, commits or live-server checks
 
 The human requested publication of B04 by implementation step. Grouped the detector and lockfile, regression coverage, and project records into separate commits. Ruff found a long line in the final test annotation from B04. Formatted that file and reran the checks: 63 Python tests passed, including the existing TestClient deprecation warning; Ruff lint, Ruff format and strict mypy passed. Used the configured gpt-6.2-sol model for Git and local verification. Reasoning effort was unavailable; human confirmation welcome. B05 remains gated.
 
+## BUILD-006 — 2026-12-08 (Asia/Kolkata)
+
+Human approved B04 and authorized B05 only. Started from clean c577803. Used the configured gpt-6.2-astra model for integrated API, UI and browser verification. Reasoning effort was unobservable; human confirmation welcome.
+
+Added allowlisted, process-local fixture snapshots and an in-memory bootstrap token for same-origin mutations. Workspace replacement invalidates file and snapshot IDs. Only the backend detector supplies real-scan findings; mock workflow actions are unavailable in that mode. A span/text mismatch uses the exact source fence with a warning.
+
+Focused checks: the new API test passed and three Document component tests passed. Built the frontend and started the real backend using `DDD_BACKEND_PORT=18310 make serve`. The localhost Chromium suite passed all eight scenarios. The real-fixture walkthrough selected both Diagnostics entries, checked inline and source selection at lines 6 and 12, checked the Inspector evidence, and replaced the workspace with a clean fixture. Rebuilt after final label and guard adjustments and repeated the live walkthrough successfully. No Widget example was executed by the scan. Browser verification used built same-origin assets; the existing dev proxy was unchanged.
+
+Final `make lint`, `make typecheck`, `make test` and frontend build passed (64 Python and 16 frontend tests). Existing Starlette TestClient deprecation and Vite mock-fixture import warnings remain. Unsupported and ambiguous outcomes are represented in the provider/UI; neither occurs in the two allowed browser fixtures. No commits. B06 awaits approval.
+
+## RELEASE-005 — 2026-12-08 (Asia/Kolkata)
+
+Human requested publication by implementation step. Prepared separate B05 backend, frontend and documentation commits. Pre-push lint, formatting, type checks, 64 Python tests and 16 frontend tests passed. Browser results belong to BUILD-006. B06 awaits approval.
+
 ## Recording future sessions (template)
 
 For each material session capture: identifier, date/time zone, lifecycle stage and task; actual prompt or safe link; interface, actual model identifier, reasoning effort and selection rationale; capabilities used; expected and actual outcome; changed files, commands and verification; human intervention, rejected recommendations, limitations, commit SHA or uncommitted status, and lessons. Mark unknowns honestly and redact sensitive data. Stage coverage is established by real sessions, not empty directories. Candidate capabilities are optional, not a checklist to manufacture.
