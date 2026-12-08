@@ -14,6 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
 from docs_drift_doctor import __version__
+from docs_drift_doctor.workspaces import workspace_routes
 
 
 class Health(BaseModel):
@@ -52,6 +53,8 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
             uptime_seconds=round(time.monotonic() - started, 3) if started is not None else 0,
             request_id=str(uuid4()),
         )
+
+    app.include_router(workspace_routes())
 
     # Register API routes first; static mounting never changes unknown APIs into success.
     if static_dir is not None and (static_dir / "index.html").is_file():

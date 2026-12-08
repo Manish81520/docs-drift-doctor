@@ -33,7 +33,7 @@ def test_host_boundary_and_unknown_routes() -> None:
     with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         assert client.get("/api/v1/health", headers={"Host": "evil.example"}).status_code == 400
         assert client.post("/api/v1/health").status_code == 405
-        assert client.get("/api/v1/scans").status_code == 404
+        assert client.get("/api/v1/scans").status_code == 405
         response = client.get("/api/v1/health", headers={"Origin": "https://evil.example"})
         assert "access-control-allow-origin" not in response.headers
 
