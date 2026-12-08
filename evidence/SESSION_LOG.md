@@ -153,6 +153,27 @@ TestClient used the actual ASGI app in process. The DD002 POST and unsupported q
 
 The human requested commits grouped by implementation and a push to the configured repository. Prepared separate U02 polish, B03 demo and approval/evidence commits on main. Rechecked lint, types, 14 Python tests and 15 frontend tests. The Python run reported the known TestClient deprecation warning. Removed a duplicated B03 log entry before publication. B04 remains gated. The inherited model and reasoning setting were not independently observable.
 
+## BUILD-005 — 2026-12-07 (Asia/Kolkata)
+
+The human approved B03 and authorized B04 local static detection only. Initial Git status was clean.
+
+Implemented the typed byte-input detector with separate CommonMark fence parsing, contract validation, path/method comparison and result assembly. Loaded the seven authored CSV labels only in the regression test. Snapshot identities use raw document and contract SHA-256 values. Evidence includes a canonical contract hash, source spans and JSON Pointers for drift. An ambiguous match records the candidate paths. An unsupported Path Item reference or pattern makes comparisons inconclusive across the contract. Invalid JSON or malformed operations raise an input error.
+
+Ran `make lock` and installed the hash-locked requirements in the existing virtual environment. Only markdown-it-py 4.3.0 and its mdurl 0.1.2 dependency were added. The inherited Codex model handled local implementation and boundary testing; exact model identifier and reasoning effort were unobservable.
+
+| Check | Result |
+| --- | --- |
+| `.venv/bin/python -m pytest -q backend/tests/test_detection.py` | Final focused suite: 49 passed. All seven labeled rows matched, including both drift rules, four contract matches and one unsupported example. |
+| `.venv/bin/python -m pytest -q` | 63 passed. One pre-existing Starlette TestClient deprecation warning. The existing suite includes in-process API smoke tests. |
+| `.venv/bin/ruff check backend scripts` and `.venv/bin/ruff format --check backend scripts` | Both passed. |
+| `.venv/bin/mypy` | Initially found a missing test variable annotation. Added the annotation and reran mypy: clean across 10 files. |
+
+No detector execution of examples, UI integration, commits or live-server checks. The seven fixture labels are development controls; the B10 frozen evaluation and precision/recall estimates remain outstanding. B05 awaits human approval.
+
+## RELEASE-004 — 2026-12-08 (Asia/Kolkata)
+
+The human requested publication of B04 by implementation step. Grouped the detector and lockfile, regression coverage, and project records into separate commits. Ruff found a long line in the final test annotation from B04. Formatted that file and reran the checks: 63 Python tests passed, including the existing TestClient deprecation warning; Ruff lint, Ruff format and strict mypy passed. Used the configured gpt-6.2-sol model for Git and local verification. Reasoning effort was unavailable; human confirmation welcome. B05 remains gated.
+
 ## Recording future sessions (template)
 
 For each material session capture: identifier, date/time zone, lifecycle stage and task; actual prompt or safe link; interface, actual model identifier, reasoning effort and selection rationale; capabilities used; expected and actual outcome; changed files, commands and verification; human intervention, rejected recommendations, limitations, commit SHA or uncommitted status, and lessons. Mark unknowns honestly and redact sensitive data. Stage coverage is established by real sessions, not empty directories. Candidate capabilities are optional, not a checklist to manufacture.
