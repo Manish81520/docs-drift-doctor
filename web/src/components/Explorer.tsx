@@ -60,7 +60,7 @@ export function Explorer({
             <Icon name="file" size={16} />
             <span>{item.path}</span>
             {/* Open-finding badge on the quickstart guide */}
-            {scanned && item.path === DEFAULT_FILE && openCount > 0 && (
+            {scanned && (workspace?.snapshot ? item.kind === 'markdown' : item.path === DEFAULT_FILE) && openCount > 0 && (
               <span className="file-count">{openCount}</span>
             )}
           </button>

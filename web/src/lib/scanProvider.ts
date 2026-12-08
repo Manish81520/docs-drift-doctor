@@ -1,0 +1,47 @@
+import type { DocFile, Finding, Workspace } from '../prototype/types'
+
+type Row = { id: string; file: string; file_hash: string; contract_hash: string
+  example: { fence: [number, number]; request: [number, number] | null; text: string }
+  evidence: { status: 'DD001'|'DD002'|'contract_match'|'unsupported'|'inconclusive'; reason: string; pointer: string; allowed_methods: string[]; candidates: string[] } }
+type ScanResponse = { snapshot_id: string; results: Row[]; inconclusive: boolean }
+
+let session = ''
+
+async function api<T>(route: string, body?: object): Promise<T> {
+  const response = await fetch('/api/v1/' + route, body ? {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-DDD-Session': session }, body: JSON.stringify(body),
+  } : {})
+  if (!response.ok) throw new Error(response.status === 409 ? 'Snapshot expired. Reopen the fixture.' : 'Fixture request failed. Check the local service and retry.')
+  return response.json()
+}
+
+export async function openFixture(id: 'broken'|'clean'): Promise<Workspace> {
+  session = (await api<{session_token: string}>('bootstrap')).session_token
+  const meta = await api<{ snapshot_id: string; files: {file_id: string}[] }>('workspaces', {fixture_id: id})
+  const files = await Promise.all(meta.files.map(async ({file_id}): Promise<DocFile> => {
+    const file = await api<{path: string; source: string}>('files/' + encodeURIComponent(file_id))
+    return {path: file.path, content: file.source, kind: file.path.endsWith('.md') ? 'markdown' : 'json'}
+  }))
+  return {name: 'Widgets · ' + id, scenario: id === 'broken' ? 'drifted' : 'clean', files, snapshot: meta.snapshot_id, findings: []}
+}
+
+export async function scanFixture(snapshot: string) {
+  const scan = await api<ScanResponse>('scans', {snapshot_id: snapshot})
+  if (scan.snapshot_id !== snapshot) throw new Error('Snapshot changed. Reopen the fixture.')
+  const findings: Finding[] = []
+  const limitations: string[] = []
+  for (const row of scan.results) {
+    const {status, reason, pointer, allowed_methods, candidates} = row.evidence
+    if (status === 'unsupported' || status === 'inconclusive') {
+      limitations.push(`${row.file}:${row.example.fence[0]} · ${status}: ${reason} ${candidates.join(', ')}`)
+    } else if (status === 'DD001' || status === 'DD002') {
+      if (!row.example.request) throw new Error('Missing request location')
+      findings.push({id: row.id, rule: status, file: row.file, line: row.example.request[0],
+        fence: row.example.fence, request: row.example.request, before: row.example.text, after: '',
+        title: status === 'DD001' ? 'Endpoint not in contract' : 'HTTP method mismatch',
+        detail: reason, contract: [pointer, allowed_methods.join(', ')].filter(Boolean).join(' · ')})
+    }
+  }
+  if (scan.inconclusive && !limitations.length) limitations.push('Inconclusive scan: no supported examples.')
+  return {findings, limitations}
+}

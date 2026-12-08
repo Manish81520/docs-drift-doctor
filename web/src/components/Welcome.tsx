@@ -12,6 +12,7 @@ type WelcomeProps = {
   busy: string                  // loading label ('' when idle)
   error: string
   hasWorkspace: boolean         // show "Resume your current preview"
+  onFixture: (id: 'broken'|'clean') => void
   onOpenDemo: () => void
   onConnect: () => void
   onResume: () => void
@@ -24,7 +25,7 @@ export function Welcome({
   busy,
   error,
   hasWorkspace,
-  onOpenDemo,
+  onOpenDemo, onFixture,
   onConnect,
   onResume,
   onPreviewSplash,
@@ -62,6 +63,9 @@ export function Welcome({
             <span>{busy || 'Open demo workspace'}</span>
             {!busy && <Icon name="arrow" />}
           </button>
+
+          <button className="quiet" disabled={!!busy} onClick={() => onFixture('broken')}>Open broken Widget fixture</button>
+          <button className="quiet" disabled={!!busy} onClick={() => onFixture('clean')}>Open clean Widget fixture</button>
 
           {/* Secondary: preview the repository-connection flow */}
           <button className="quiet demo-link" onClick={onConnect} disabled={!!busy}>

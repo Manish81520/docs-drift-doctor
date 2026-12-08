@@ -39,8 +39,9 @@ export function Diagnostics({
   return (
     <section className="diagnostics">
       <h1>Diagnostics</h1>
-      <p>Contract drift in the bundled documentation. All findings are authored fixtures.</p>
+      <p>{workspace.snapshot ? 'Findings from the pinned OpenAPI contract.' : 'Contract drift in the bundled documentation. All findings are authored fixtures.'}</p>
 
+      {workspace.limitations?.map(note => <p key={note}>{note}</p>)}
       {/* ---------- Filter ---------- */}
       <label htmlFor="diagnostic-filter">Filter findings</label>
       <select
@@ -50,7 +51,7 @@ export function Diagnostics({
       >
         <option value="all">All findings</option>
         <option value="open">Open only</option>
-        <option value="repaired">Repaired in simulation</option>
+        {!workspace.snapshot && <option value="repaired">Repaired in simulation</option>}
         <option value="DD001">DD001 · Endpoint</option>
         <option value="DD002">DD002 · Method</option>
       </select>
@@ -60,8 +61,8 @@ export function Diagnostics({
         <div className="empty-state">
           <Icon name="search" size={28} />
           <h2>No scan yet</h2>
-          <p>Run the demo scan to inspect the two supported rules.</p>
-          <button onClick={onScan} disabled={busy}>Scan demo</button>
+          <p>{workspace.snapshot ? 'Compare the guide with its pinned contract.' : 'Run the demo scan to inspect the two supported rules.'}</p>
+          <button onClick={onScan} disabled={busy}>{workspace.snapshot ? 'Scan fixture' : 'Scan demo'}</button>
         </div>
       ) : filtered.length ? (
         // ---------- Findings list ----------

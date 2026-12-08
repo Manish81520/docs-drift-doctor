@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_FILE, isMobile } from '../lib/constants'
+import { openFixture, scanFixture } from '../lib/scanProvider'
 import { mockProvider } from '../prototype/provider'
 import type { Execution, Finding, Scenario, Stage, Verification, Workspace } from '../prototype/types'
 import { downloadReport } from '../lib/report'
@@ -126,9 +127,13 @@ export function useWorkflow() {
   // ---------------------------------------------------------------------------
 
   /** Loads the chosen mock scenario and resets all workflow state. */
-  async function openDemo(name?: string) {
-    await perform('Loading mock repository…', async () => {
-      const next = await mockProvider.open(scenario, name)
+  async function openDemo(name?: string, fixture?: 'broken'|'clean') {
+    if (busy || (workspace && fixture && !window.confirm('Replace the current workspace?'))) return
+    await perform(fixture ? 'Loading pinned fixture…' : 'Loading mock repository…', async () => {
+      setWorkspace(null)
+      setScanned(false)
+      setSelected(null)
+      const next = fixture ? await openFixture(fixture) : await mockProvider.open(scenario, name)
 
       // Reset data
       setWorkspace(next)
@@ -140,7 +145,7 @@ export function useWorkflow() {
       setProtection(null)
 
       // Reset UI
-      setFilePath(DEFAULT_FILE)
+      setFilePath(fixture ? next.files[0]!.path : DEFAULT_FILE)
       setStage('detect')
       setView('document')
       setSource(false)
@@ -149,7 +154,7 @@ export function useWorkflow() {
       setModal(null)
 
       navigate('workspace')
-      setNotice('Mock repository loaded. Run the demo scan to find drift.')
+      setNotice(fixture ? 'Pinned fixture loaded.' : 'Mock repository loaded. Run the demo scan to find drift.')
     })
   }
 
@@ -160,7 +165,7 @@ export function useWorkflow() {
     setFilePath(item.file)
     setStage('detect')
     setView('document')
-    setSource(false)
+    if (!workspace?.snapshot) setSource(false)
     setMobileEvidence(isMobile())
 
     requestAnimationFrame(() => {
@@ -187,7 +192,7 @@ export function useWorkflow() {
 
   /** Jumps to a workflow stage (mobile also shows the inspector). */
   function goToStage(next: Stage) {
-    if (busy) return
+    if (busy || (workspace?.snapshot && next !== 'detect')) return
     setStage(next)
     setMobileEvidence(isMobile())
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.inspector')?.focus())
@@ -217,6 +222,15 @@ export function useWorkflow() {
   async function scan() {
     if (!workspace) return
     await perform('Scanning bundled examples…', async () => {
+      if (workspace.snapshot) {
+        setScanned(false)
+        setSelected(null)
+        setWorkspace({...workspace, findings: [], limitations: []})
+        const report = await scanFixture(workspace.snapshot)
+        setWorkspace({...workspace, ...report})
+        setScanned(true)
+        return
+      }
       await mockProvider.scan(workspace)
       setScanned(true)
       setStage('detect')
@@ -230,7 +244,7 @@ export function useWorkflow() {
 
   /** Stage 2 — Reproduce: simulated execution of the documented request. */
   async function reproduce() {
-    if (!finding) return
+    if (workspace?.snapshot || !finding) return
     setStage('reproduce')
     await perform('Simulating controlled execution…', async () => {
       const result = await mockProvider.execute(finding)
@@ -241,7 +255,7 @@ export function useWorkflow() {
 
   /** Stage 3 — Repair: fetch a proposed patch and open the review modal. */
   async function repair() {
-    if (!finding) return
+    if (workspace?.snapshot || !finding) return
     repairTrigger.current = document.activeElement as HTMLElement
     await perform('Preparing fixture-authored patch…', async () => {
       setDraft(await mockProvider.propose(finding))
@@ -267,7 +281,7 @@ export function useWorkflow() {
 
   /** Stage 4 — Verify: simulated check of the approved draft. */
   async function verify() {
-    if (!finding || !approved) return
+    if (workspace?.snapshot || !finding || !approved) return
     await perform('Simulating a fresh verification…', async () => {
       const result = await mockProvider.verify(finding, draft)
       setVerification(result)
@@ -283,7 +297,7 @@ export function useWorkflow() {
   /** Applies a verified draft to the in-memory document (never to a real repo). */
   function applyRepair() {
     // Guard: only apply the exact draft that was approved and passed verification.
-    if (!finding || !workspace || !approved || !verification?.passed || verification.candidate !== draft) return
+    if (!finding || !workspace || workspace.snapshot || !approved || !verification?.passed || verification.candidate !== draft) return
 
     setWorkspace({
       ...workspace,
@@ -303,6 +317,7 @@ export function useWorkflow() {
 
   /** Stage 5 — Protect: simulated CI run on the current in-memory docs. */
   async function runProtection() {
+    if (workspace?.snapshot) return
     await perform('Simulating CI validation…', async () => {
       const result = await mockProvider.protect(remaining.length)
       setProtection(result)
@@ -312,6 +327,7 @@ export function useWorkflow() {
 
   /** Downloads the JSON evidence report. */
   function exportReport() {
+    if (workspace?.snapshot) return
     downloadReport({ workspace, scanned, resolved, executions, verifications, protection })
     setNotice('Simulated evidence report downloaded.')
   }

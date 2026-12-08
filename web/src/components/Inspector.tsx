@@ -35,9 +35,19 @@ export function Inspector({ wf, workspace }: InspectorProps) {
       </div>
 
       <div className="inspector-content">
-        <span className="evidence-mode">Simulated evidence</span>
+        <span className="evidence-mode">{workspace.snapshot ? 'Static contract evidence' : 'Simulated evidence'}</span>
 
-        {wf.stage === 'protect' ? (
+        {workspace.snapshot ? <>
+          {wf.finding ? <>
+            <h3>{wf.finding.rule} · {wf.finding.title}</h3>
+            <p>{wf.finding.file} · Line {wf.finding.line}</p>
+            <code className="request-line">{wf.finding.before}</code>
+            <p>{wf.finding.detail}</p><code className="request-line">{wf.finding.contract}</code>
+            <button className="inline-link" onClick={() => wf.selectFile('openapi.json')}>Open contract file</button>
+          </> : <p>{!wf.scanned ? 'Scan the pinned fixture.' : workspace.findings.length ? 'Select a finding to inspect its evidence.' : workspace.limitations?.length ? 'Scan inconclusive.' : 'No contract drift found.'}</p>}
+          {workspace.limitations?.map(note => <p key={note}>{note}</p>)}
+          <p className="fine-print">Runtime unverified.</p>
+        </> : wf.stage === 'protect' ? (
           <ProtectPanel wf={wf} workspace={workspace} />
         ) : !wf.scanned ? (
           <NotScannedPanel wf={wf} />

@@ -21,3 +21,12 @@ test('untrusted raw HTML, unsafe links and external images are not activated', (
   expect(screen.queryByRole('link', { name: 'bad' })).toBeNull()
   expect(screen.getByRole('link', { name: /Docs/ })).toHaveAttribute('rel', 'noopener noreferrer')
 })
+
+test('unmapped backend span shows its exact source and selectable warning', () => {
+  const data = fixture('drifted')
+  const file = {...data.files[1]!, content: '# Guide\n\nPlain source'}
+  const finding = {...data.findings[0]!, fence:[3,3] as [number,number], line:3}
+  render(<Document file={file} findings={[finding]} resolved={[]} selected={null} onSelect={vi.fn()} onFile={vi.fn()}/>)
+  expect(screen.getByRole('status')).toHaveTextContent('Showing exact source lines')
+  expect(document.querySelector('.annotated pre')).toHaveTextContent('Plain source')
+})

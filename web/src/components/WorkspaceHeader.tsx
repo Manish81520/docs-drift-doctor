@@ -9,12 +9,13 @@ import { Icon } from '../ui'
 type WorkspaceHeaderProps = {
   repoName: string
   stage: Stage
+  real?: boolean
   busy: boolean
   onStage: (stage: Stage) => void
   onSwitchDemo: () => void
 }
 
-export function WorkspaceHeader({ repoName, stage, busy, onStage, onSwitchDemo }: WorkspaceHeaderProps) {
+export function WorkspaceHeader({ real, repoName, stage, busy, onStage, onSwitchDemo }: WorkspaceHeaderProps) {
   return (
     <>
       {/* ---------- Repo title bar ---------- */}
@@ -34,7 +35,7 @@ export function WorkspaceHeader({ repoName, stage, busy, onStage, onSwitchDemo }
         {stages.map((item, index) => (
           <button
             key={item}
-            disabled={busy}
+            disabled={busy || (real && item !== 'detect')}
             aria-current={stage === item ? 'step' : undefined}
             className={stage === item ? 'current' : ''}
             onClick={() => onStage(item)}

@@ -3,9 +3,9 @@ export type Stage = 'detect' | 'reproduce' | 'repair' | 'verify' | 'protect'
 export type DocFile = { path: string; content: string; kind: 'markdown' | 'json' }
 export type Finding = {
   id: string; rule: 'DD001' | 'DD002'; title: string; detail: string
-  file: string; line: number; before: string; after: string; contract: string
+  fence?: [number, number]; request?: [number, number]; file: string; line: number; before: string; after: string; contract: string
 }
-export type Workspace = { name: string; scenario: Scenario; files: DocFile[]; findings: Finding[] }
+export type Workspace = { snapshot?: string; limitations?: string[]; name: string; scenario: Scenario; files: DocFile[]; findings: Finding[] }
 export type Execution = { mode: 'simulated'; status: 'failed' | 'blocked'; request: string; response: string; explanation: string }
 export type Verification = { mode: 'simulated'; passed: boolean; candidate: string; checks: { name: string; passed: boolean }[] }
 // The UI consumes this boundary; replace the mock adapter with an API adapter later.

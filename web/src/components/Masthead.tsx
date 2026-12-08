@@ -5,13 +5,14 @@
 import { Mark } from '../ui'
 
 type MastheadProps = {
+  real?: boolean
   busy: boolean
   mobileEvidence: boolean
   onHome: () => void
   onServiceStatus: () => void
 }
 
-export function Masthead({ busy, mobileEvidence, onHome, onServiceStatus }: MastheadProps) {
+export function Masthead({ real, busy, mobileEvidence, onHome, onServiceStatus }: MastheadProps) {
   return (
     <>
       <a className={mobileEvidence ? 'skip-link skip-document' : 'skip-link'} href="#main">Skip to workspace</a>
@@ -24,7 +25,7 @@ export function Masthead({ busy, mobileEvidence, onHome, onServiceStatus }: Mast
           <span>Docs Drift Doctor</span>
         </button>
         <span className="mock-label">
-          Prototype <span className="desktop-only">/ mock data</span>
+          {real ? 'Pinned fixture' : 'Prototype / mock data'}
         </span>
         <button className="quiet service-button" onClick={onServiceStatus} disabled={busy}>
           Service status
@@ -34,7 +35,7 @@ export function Masthead({ busy, mobileEvidence, onHome, onServiceStatus }: Mast
       {/* ---------- Simulation banner ---------- */}
       <div className="simulation-bar">
         <span className="simulation-dot" />
-        Simulation mode <span>— no repositories, API examples or CI jobs are executed.</span>
+        {real ? 'Local contract scan' : 'Simulation mode'} <span>— no repositories, API examples or CI jobs are executed.</span>
       </div>
     </>
   )

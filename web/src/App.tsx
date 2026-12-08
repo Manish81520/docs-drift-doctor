@@ -48,7 +48,7 @@ export function App() {
 
   return (
     <>
-      <Masthead
+      <Masthead real={!!workspace?.snapshot && wf.screen === 'workspace'}
         busy={!!busy}
         mobileEvidence={wf.screen === 'workspace' && wf.mobileEvidence}
         onHome={() => wf.navigate('welcome')}
@@ -66,6 +66,7 @@ export function App() {
           busy={busy}
           error={wf.error}
           hasWorkspace={!!workspace}
+          onFixture={id => void wf.openDemo(undefined, id)}
           onOpenDemo={() => void wf.openDemo()}
           onConnect={() => wf.setModal('connect')}
           onResume={() => wf.navigate('workspace')}
@@ -76,6 +77,7 @@ export function App() {
           // ======================= Workspace =======================
           <>
             <WorkspaceHeader
+              real={!!workspace.snapshot}
               repoName={workspace.name}
               stage={wf.stage}
               busy={!!busy}
@@ -111,7 +113,7 @@ export function App() {
 
                   <button className="quiet scan-button" onClick={() => void wf.scan()} disabled={!!busy}>
                     <Icon name="search" size={16} />
-                    <span>{busy || (wf.scanned ? 'Rescan demo' : 'Scan demo')}</span>
+                    <span>{busy || (workspace.snapshot ? (wf.scanned ? 'Rescan fixture' : 'Scan fixture') : (wf.scanned ? 'Rescan demo' : 'Scan demo'))}</span>
                   </button>
                 </div>
 
@@ -162,7 +164,7 @@ export function App() {
             {/* ----- Status bar ----- */}
             <div className="workspace-status">
               <span>
-                {wf.scanned
+                {workspace.snapshot ? (wf.scanned ? `${wf.remaining.length} contract findings` : 'Static analysis') : wf.scanned
                   ? `${wf.remaining.length} open · ${wf.resolved.length} repaired in simulation`
                   : 'Ready to scan mock data'}
               </span>
