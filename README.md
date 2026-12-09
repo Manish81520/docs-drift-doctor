@@ -8,7 +8,7 @@ The intended workflow is **Detect → Reproduce → Repair → Verify → Protec
 
 ## Current status
 
-Open **Open broken Widget fixture** or **Open clean Widget fixture**, then **Scan fixture**. The local backend reads pinned Markdown and OpenAPI bytes, runs the B04 detector and returns static contract evidence. Select an inline annotation or a Diagnostics entry to inspect its source and contract location. The source view preserves request line numbers. Later workflow stages are disabled in fixture mode.
+Open **Open broken Widget fixture** or **Open clean Widget fixture**, then **Scan fixture**. The local backend reads pinned Markdown and OpenAPI bytes, runs the B04 detector and returns static contract evidence. Select an inline annotation or a Diagnostics entry to inspect its source and contract location. The source view preserves request line numbers. With the separate Widgets service running, use **Reproduce** in the Inspector for live request evidence. Repair, Verify and Protect remain disabled in fixture mode.
 
 **Open demo workspace** still opens the separate mock workflow for simulated reproduction, repair, verification and CI. Service status checks backend availability. See [DEVELOPMENT.md](DEVELOPMENT.md) for the current gate.
 
@@ -37,7 +37,7 @@ From the root with the existing virtual environment, run:
 
 FastAPI TestClient calls the standalone demo in process. The stale `GET /v1/widget/42` returns 404. The corrected `GET /v1/widgets/42` returns 200 with `{"id":42,"name":"Desk lamp","in_stock":true}`. The smoke suite also compares the served `GET /openapi.json` with the [pinned OpenAPI 3.1.0 contract](fixtures/widgets/openapi.json).
 
-The [broken guide](fixtures/widgets/broken/quickstart.md) contains a stale path, a POST method mismatch, and a valid GET control. The [clean guide](fixtures/widgets/clean/quickstart.md) corrects both mismatches. The [unsupported example](fixtures/widgets/unsupported/quickstart.md) includes a query string. [Manually authored expectations](backend/tests/widgets_expected.csv) identify each request by file and one-based line. The POST and query example remain unexecuted. For optional manual use, launch the isolated app with `.venv/bin/python -m uvicorn demo.widgets:app --app-dir backend --host 127.0.0.1 --port 8001` when that port is free. Ctrl+C stops it.
+The [broken guide](fixtures/widgets/broken/quickstart.md) contains a stale path, a POST method mismatch, and a valid GET control. The [clean guide](fixtures/widgets/clean/quickstart.md) corrects both mismatches. The [unsupported example](fixtures/widgets/unsupported/quickstart.md) includes a query string. [Manually authored expectations](backend/tests/widgets_expected.csv) identify each request by file and one-based line. The POST and query example remain unexecuted. For live reproduction, launch the isolated app with `.venv/bin/python -m uvicorn demo.widgets:app --app-dir backend --host 127.0.0.1 --port 8001` when that port is free. Ctrl+C stops it. If port 8001 is occupied, select a free port for the demo and export the same numeric `DDD_DEMO_PORT` in the application terminal before starting Docs Drift Doctor. A missing or mismatched demo produces a preflight error.
 
 ### Configuration and troubleshooting
 
@@ -94,4 +94,4 @@ make build
 make serve
 ```
 
-Open [the built app](http://127.0.0.1:8000/). FastAPI serves both generated assets and API; no Vite server is involved. Ctrl+C stops it. This is a local runnable foundation, not a hardened public deployment or completed P0 release.
+Open [the built app](http://127.0.0.1:8000/). FastAPI serves both generated assets and API; no Vite server is involved. Ctrl+C stops it. If port 8001 is occupied, select a free port for the demo and export the same numeric `DDD_DEMO_PORT` in the application terminal before starting Docs Drift Doctor. A missing or mismatched demo produces a preflight error. This is a local runnable foundation, not a hardened public deployment or completed P0 release.

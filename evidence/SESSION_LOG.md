@@ -188,6 +188,20 @@ Final `make lint`, `make typecheck`, `make test` and frontend build passed (64 P
 
 Human requested publication by implementation step. Prepared separate B05 backend, frontend and documentation commits. Pre-push lint, formatting, type checks, 64 Python tests and 16 frontend tests passed. Browser results belong to BUILD-006. B06 awaits approval.
 
+## BUILD-007 — 2026-12-08 (Asia/Kolkata)
+
+Human approved B05 and authorized only B06. Initial tree clean at ce4a103. Used the configured gpt-6.2-astra model for implementation and local verification. Reasoning effort was unavailable; human confirmation welcome.
+
+Implemented the authorized ID-only execution endpoint, active scan retention, single-flight guard, fixture-specific GET policy and bounded HTTPX transport. The Inspector displays reproduction separately from static findings. Evidence includes operation, snapshot, scan, example and policy IDs, hashes, actual request/response fields, elapsed time and assertions. The ephemeral execution response is scoped to the current selection. Clean fixture reproduction is B06 evidence only.
+
+Port 8001 was already occupied. Started the owned demo with `.venv/bin/python -m uvicorn demo.widgets:app --app-dir backend --host 127.0.0.1 --port 18312`. Built with `npm --prefix web run build` and served with `DDD_BACKEND_PORT=18311 DDD_DEMO_PORT=18312 make serve`. Ran `DDD_LIVE_WIDGETS=1 DDD_E2E_BASE_URL=http://127.0.0.1:18311 npm --prefix web run test:e2e`: all nine Chromium scenarios passed. The demo access log contained exactly two OpenAPI GETs (200), the stale GET (404), and the clean GET (200). No POST reached the demo. The Inspector showed the clean integer id assertion passing and the DD002 policy block.
+
+`.venv/bin/python -m pytest -q backend/tests/test_execution.py`: 17 passed including stream overflow, encoded body, outer deadline, policy and overlapping mutations. `make lint`, `make typecheck` and `make test` passed (81 Python tests and 16 frontend tests); pytest emitted the existing Starlette TestClient deprecation warning. Pin, error, redirect and boundary cases used controlled test doubles. No dependency added. No commits. B07 awaits approval.
+
+## RELEASE-006 — 2026-12-09 (Asia/Kolkata)
+
+Human requested publication of B06. Grouped backend execution, Inspector integration, and project records separately. Pre-push lint, formatting, type checks, 81 Python tests and 16 frontend tests passed. Prior live browser results are recorded under BUILD-007. B07 awaits approval.
+
 ## Recording future sessions (template)
 
 For each material session capture: identifier, date/time zone, lifecycle stage and task; actual prompt or safe link; interface, actual model identifier, reasoning effort and selection rationale; capabilities used; expected and actual outcome; changed files, commands and verification; human intervention, rejected recommendations, limitations, commit SHA or uncommitted status, and lessons. Mark unknowns honestly and redact sensitive data. Stage coverage is established by real sessions, not empty directories. Candidate capabilities are optional, not a checklist to manufacture.

@@ -93,7 +93,7 @@ Intended CLI (not implemented or run): `python -m docs_drift_doctor check --root
 
 ## Controlled execution
 
-Build fixture: `GET /v1/widgets/{widget_id}` with fixed data for ID 42. Broken docs contain `GET /v1/widget/42` (DD001; intended real 404) and `POST /v1/widgets/42` (DD002; blocked execution). Repair is `GET /v1/widgets/42`, expected 200 and JSON top-level `id` equal to integer 42. These are **specified outcomes, not observed results**. Fixed value assertions are fixture oracles, not DD004 schema validation.
+Build fixture: `GET /v1/widgets/{widget_id}` with fixed data for ID 42. Broken docs contain `GET /v1/widget/42` (DD001; intended real 404) and `POST /v1/widgets/42` (DD002; blocked execution). Repair is `GET /v1/widgets/42`, expected 200 and JSON top-level `id` equal to integer 42. B06 observed both GET outcomes and confirmed zero outbound calls for the blocked POST. See [B06 evidence](evidence/SESSION_LOG.md#build-007--2026-12-08-asiakolkata). Fixed value assertions are fixture oracles, not DD004 schema validation.
 
 Export/pin the demo's OpenAPI at Build time. Before each execution/verification operation, compare the running demo's canonical `/openapi.json` hash with the pinned fixture. If unreachable or different, retain static findings and mark runtime unverified. FastAPI exposes `.openapi()` and `/openapi.json`. [FastAPI documentation](https://fastapi.tiangolo.com/how-to/extending-openapi/)
 
