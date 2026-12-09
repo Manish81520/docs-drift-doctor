@@ -37,7 +37,7 @@ export function WorkspaceHeader({ real, canRepair, canReview, repoName, stage, b
         {stages.map((item, index) => (
           <button
             key={item}
-            disabled={busy || (real && (item === 'protect' || (item === 'repair' && !canRepair) || (item === 'verify' && !canReview)))}
+            disabled={busy || (real && ((item === 'repair' && !canRepair) || (item === 'verify' && !canReview)))}
             aria-current={stage === item ? 'step' : undefined}
             className={stage === item ? 'current' : ''}
             onClick={() => onStage(item)}

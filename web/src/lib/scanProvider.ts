@@ -77,3 +77,11 @@ export async function advancePatch(v:Verified, workspace:Workspace):Promise<Work
   return {...workspace,...scanView(result.scan), snapshot:result.snapshot_id,
     files:workspace.files.map(f=>f.path===result.path?{...f,content:result.source}:f)}
 }
+
+export function protectFixture(snapshot_id:string) {
+  return api<{exit_code:number; executions:RuntimeEvidence[]}>('checks',{snapshot_id})
+}
+export async function bootstrapFixture(signal:AbortSignal) {
+  const response=await fetch('/api/v1/bootstrap',{signal,cache:'no-store'})
+  if (!response.ok || typeof (await response.json()).session_token!=='string') throw new Error('Bootstrap unavailable')
+}

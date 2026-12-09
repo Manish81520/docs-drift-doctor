@@ -56,7 +56,9 @@ test('complete simulated journey, incorrect patch rejection, approval invalidati
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download mock evidence' }).click()
   expect((await download).suggestedFilename()).toContain('SIMULATED')
-  expect(unexpected).toEqual([])
+  // Startup checks local availability. Every later mock operation stays in the browser.
+  expect(unexpected.length).toBeGreaterThan(0)
+  expect(unexpected.every(url => url === new URL('/api/v1/bootstrap',page.url()).href)).toBe(true)
 })
 
 test('explorer, source and diagnostics filters work; dialogs restore focus', async ({ page }) => {

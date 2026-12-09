@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_FILE, isMobile } from '../lib/constants'
-import { advancePatch, proposePatch, revokePatch, verifyPatch, type Patch, type Verified, executeFixture, type RuntimeEvidence, openFixture, scanFixture } from '../lib/scanProvider'
+import { bootstrapFixture, protectFixture, advancePatch, proposePatch, revokePatch, verifyPatch, type Patch, type Verified, executeFixture, type RuntimeEvidence, openFixture, scanFixture } from '../lib/scanProvider'
 import { mockProvider } from '../prototype/provider'
 import type { Execution, Finding, Scenario, Stage, Verification, Workspace } from '../prototype/types'
 import { downloadReport } from '../lib/report'
@@ -51,7 +51,7 @@ export function useWorkflow() {
   // ---------------------------------------------------------------------------
   // Feedback (loading label, errors, toast)
   // ---------------------------------------------------------------------------
-  const [busy, setBusy] = useState('') // non-empty = action running; also used as button label
+  const [busy, setBusy] = useState('Connecting to local backend…') // non-empty = action running; also used as button label
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -83,11 +83,14 @@ export function useWorkflow() {
   // Leave the splash once fixtures have actually loaded (no artificial delay).
   useEffect(() => {
     let active = true
-    void import('../prototype/fixtures').then(() => {
+    const controller = new AbortController()
+    const timer = window.setTimeout(()=>controller.abort(),5000)
+    void bootstrapFixture(controller.signal).then(() => {
       if (active) setScreen('welcome')
-    })
+    }).catch(()=>{if (active) setError('Local backend unavailable. Retry startup or enter the mock preview.')}).finally(()=>{window.clearTimeout(timer); if(active) setBusy('')})
     return () => {
       active = false
+      controller.abort()
     }
   }, [])
 
@@ -197,7 +200,7 @@ export function useWorkflow() {
 
   /** Jumps to a workflow stage (mobile also shows the inspector). */
   function goToStage(next: Stage) {
-    if (busy || (workspace?.snapshot && next !== 'detect' && next !== 'reproduce')) return
+    if (busy || (workspace?.snapshot && next !== 'detect' && next !== 'reproduce' && next !== 'protect')) return
     setStage(next)
     setMobileEvidence(isMobile())
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.inspector')?.focus())
@@ -359,7 +362,7 @@ export function useWorkflow() {
   async function useCandidate() {
     if (!workspace || checked?.status!=='passed' || !approved) return
     await perform('Advancing snapshot…',async()=>{
-      setWorkspace(await advancePatch(checked,workspace))
+      setProtection(null); setWorkspace(await advancePatch(checked,workspace))
       setRuntime(null); setSelected(null); setChecked(null); setProposal(null); setApproved(false)
       setModal(null); setStage('detect'); setMobileEvidence(false); setView('document')
       setNotice('Verified documentation loaded in memory.')
@@ -368,7 +371,15 @@ export function useWorkflow() {
 
   /** Stage 5 — Protect: simulated CI run on the current in-memory docs. */
   async function runProtection() {
-    if (workspace?.snapshot) return
+    if (workspace?.snapshot) {
+      const id=workspace.snapshot
+      setProtection(null)
+      await perform('Validating this snapshot…', async()=>{
+        const result=await protectFixture(id)
+        setProtection({passed:result.exit_code===0,log:`Local validator exit ${result.exit_code}. ${result.executions.length} execution records. See exported evidence for each assertion.`})
+      })
+      return
+    }
     await perform('Simulating CI validation…', async () => {
       const result = await mockProvider.protect(remaining.length)
       setProtection(result)

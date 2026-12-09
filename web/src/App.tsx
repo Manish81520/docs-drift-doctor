@@ -31,7 +31,7 @@ export function App() {
     : undefined
 
   // ---------- Splash ----------
-  if (wf.screen === 'splash') return <Splash onEnter={() => wf.navigate('welcome')} />
+  if (wf.screen === 'splash') return <Splash busy={wf.busy} error={wf.error} onEnter={() => wf.navigate('welcome')} />
 
   // File explorer — rendered in the sidebar and in the "Files" modal.
   const explorer = (

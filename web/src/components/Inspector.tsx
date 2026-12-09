@@ -35,9 +35,14 @@ export function Inspector({ wf, workspace }: InspectorProps) {
       </div>
 
       <div className="inspector-content">
-        <span className="evidence-mode">{workspace.snapshot ? 'Static contract evidence' : 'Simulated evidence'}</span>
+        <span className="evidence-mode">{workspace.snapshot ? (wf.stage==='protect'?'Local validation':'Static contract evidence') : 'Simulated evidence'}</span>
 
-        {workspace.snapshot ? <>
+        {workspace.snapshot && wf.stage==='protect' ? <section>
+          <h3>Validate this snapshot</h3><p>Rerun detection and bounded Widgets GETs locally. Hosted CI runs on push.</p>
+          <button className="primary" disabled={!wf.scanned || !!wf.busy} onClick={()=>void wf.runProtection()}>{wf.busy || 'Run local validation'}</button>
+          {wf.protection && <p role="status">{wf.protection.log}</p>}
+          {wf.scanned && <a href="/api/v1/report" download="workspace-evidence.json">Export evidence</a>}
+        </section> : workspace.snapshot ? <>
           {wf.finding ? <>
             <h3>{wf.finding.rule} · {wf.finding.title}</h3>
             <p>{wf.finding.file} · Line {wf.finding.line}</p>
