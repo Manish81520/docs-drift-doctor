@@ -12,9 +12,39 @@ from fastapi import FastAPI, Response
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from docs_drift_doctor import __version__
 from docs_drift_doctor.workspaces import workspace_routes
+
+
+class RequestBodyLimit:
+    """Bound JSON bytes before FastAPI decodes a mutation, including chunked requests."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] not in {"POST", "DELETE"}:
+            await self.app(scope, receive, send)
+            return
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > 16384:
+                await Response("Request too large", status_code=413)(scope, receive, send)
+                return
+            body.extend(chunk)
+            if not message.get("more_body", False):
+                break
+
+        async def bounded() -> Message:
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        await self.app(scope, bounded, send)
 
 
 class Health(BaseModel):
@@ -39,6 +69,7 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
             started = None
 
     app = FastAPI(title="Docs Drift Doctor", version=__version__, lifespan=lifespan)
+    app.add_middleware(RequestBodyLimit)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     @app.get("/api/v1/health", response_model=Health)

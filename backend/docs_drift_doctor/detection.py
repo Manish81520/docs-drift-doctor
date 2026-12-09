@@ -106,6 +106,8 @@ def parse_markdown(raw: bytes) -> tuple[list[Example], int]:
     examples = []
     outside = 0
     for token in MarkdownIt("commonmark").parse(source):
+        if token.level >= 20:
+            raise ValueError("Markdown nesting exceeds supported depth")
         if token.type != "fence":
             continue
         info = token.info.split()
@@ -151,6 +153,14 @@ def parse_contract(raw: bytes) -> Contract:
     data = json.loads(
         raw.decode("utf-8"), object_pairs_hook=unique_object, parse_constant=invalid_constant
     )
+    pending: list[tuple[object, int]] = [(data, 1)]
+    while pending:
+        node, depth = pending.pop()
+        if isinstance(node, (list, dict)):
+            if depth > 64:
+                raise ValueError("OpenAPI nesting exceeds 64 levels")
+            children = node.values() if isinstance(node, dict) else node
+            pending.extend((child, depth + 1) for child in children)
     if not isinstance(data, dict) or data.get("openapi") != "3.1.0":
         raise ValueError("Expected OpenAPI 3.1.0")
     if not isinstance(data.get("paths"), dict):
@@ -224,11 +234,13 @@ def detect(documents: Mapping[str, bytes], openapi: bytes) -> Scan:
     raw_hash = digest(openapi)
     hashes = {name: digest(documents[name]) for name in sorted(documents)}
     snapshot = digest(canonical([hashes, raw_hash]))
-    results = []
+    results: list[ExampleResult] = []
     outside = 0
     for name, file_hash in hashes.items():
         examples, count = parse_markdown(documents[name])
         outside += count
+        if len(results) + len(examples) > 100:
+            raise ValueError("Scan exceeds 100 HTTP examples")
         for example in examples:
             match = compare(example, contract)
             identifier = digest(canonical([snapshot, name, example.fence, match.status]))

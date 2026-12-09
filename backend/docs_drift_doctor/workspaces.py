@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict
 from docs_drift_doctor.detection import Scan, detect, digest
 from docs_drift_doctor.execution import reproduce
 from docs_drift_doctor.repair import Patch, check_candidate, propose
+from docs_drift_doctor.validation import validate
 
 ROOT = Path(__file__).resolve().parents[2] / "fixtures/widgets"
 
@@ -84,8 +85,6 @@ def workspace_routes() -> APIRouter:
             raise HTTPException(409, "Workspace evidence limit reached. Export and reopen.")
         if request.headers.get("content-type", "").split(";")[0] != "application/json":
             raise HTTPException(415, "JSON required")
-        if len(await request.body()) > 16384:
-            raise HTTPException(413, "Request too large")
 
     @router.post("/workspaces", status_code=201, dependencies=[Depends(authorize)])
     async def open_workspace(body: OpenFixture) -> dict[str, object]:
@@ -281,6 +280,22 @@ def workspace_routes() -> APIRouter:
             media_type="text/plain",
             headers={"Content-Disposition": f'attachment; filename="candidate.{extension}"'},
         )
+
+    @router.post("/checks", status_code=201, dependencies=[Depends(authorize)])
+    async def protect(body: ScanFixture) -> dict[str, object]:
+        nonlocal running
+        if running or active is None or body.snapshot_id != snapshot:
+            raise HTTPException(409, "Scan is stale or busy")
+        docs = dict(files.values())
+        contract = docs.pop("openapi.json")
+        running = True
+        try:
+            result = await validate(docs, contract, execute=True)
+            record = {"snapshot_id": snapshot, "check_id": uuid4().hex, **result}
+            history.append(record)
+            return record
+        finally:
+            running = False
 
     @router.get("/report")
     async def report() -> dict[str, object]:
