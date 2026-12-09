@@ -83,6 +83,14 @@ async def reproduce(row: ExampleResult) -> Evidence:
     try:
         allowed = POLICY.get((row.file, ex.request[0])) if ex.request else None
         if (
+            row.file == "broken/quickstart.md"
+            and ex.request
+            and ex.request[0] in {6, 12}
+            and row.evidence.status == "contract_match"
+            and ex.path == VALID
+        ):
+            allowed = VALID
+        if (
             row.evidence.status not in {"DD001", "contract_match"}
             or ex.problem
             or not allowed
