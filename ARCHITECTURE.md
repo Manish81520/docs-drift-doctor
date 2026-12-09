@@ -105,6 +105,8 @@ Limits: one active execution; connect/read/write/pool timeouts 1/2/2/1 seconds; 
 
 ## Repair and independent verification
 
+Implemented in B07–B08 for the pinned Widget workspace. The server retains a single current proposal and passed candidate. Starting an edit revokes its approval before enabling input. Artifact downloads remain bound to immutable proposal IDs. Advances retain execution, review and verification records and rotate snapshot and file IDs. The report exports the current scan and the workspace history. State lasts until workspace replacement or process restart.
+
 P0 edits one request line in one existing `.md` file per candidate. Preserve all other bytes/line endings; no additions, deletions, renames or arbitrary diff application. Deterministic proposals use only application-owned recipes keyed to original example/hash. Otherwise offer a labeled human replacement field; never infer intent from the nearest endpoint.
 
 1. Server constructs candidate/diff from immutable base bytes. UI shows original/proposed request, complete diff and origin. Editing creates new hashes and clears approval.

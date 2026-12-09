@@ -202,6 +202,20 @@ Port 8001 was already occupied. Started the owned demo with `.venv/bin/python -m
 
 Human requested publication of B06. Grouped backend execution, Inspector integration, and project records separately. Pre-push lint, formatting, type checks, 81 Python tests and 16 frontend tests passed. Prior live browser results are recorded under BUILD-007. B07 awaits approval.
 
+## BUILD-008 — 2026-12-09 (Asia/Kolkata)
+
+Human authorized B07–B08 together. Began at clean afd4338. Used configured gpt-6.2-astra for the byte boundary, approval lifecycle, typed integration and live verification. Reasoning effort unknown; human confirmation welcome.
+
+Added exact fixture recipes and human-authored one-line proposals. The server retains the diff, candidate, snapshot, contract and source hashes. Review revocation precedes editing. The verifier reconstructs from current source bytes, checks unaffected bytes and complete scan coverage, then invokes the bounded executor freshly. Only a current passed candidate advances; the prior runtime records remain in the export. No repository write, new dependency, CI job or commit.
+
+Focused `.venv/bin/python -m pytest -q backend/tests/test_repairs.py`: two tests passed covering mixed review transitions, wrong path, missing runtime evidence, stale hashes/IDs, out-of-scope payload and CRLF/no-final-newline preservation. Final `make lint`, `make typecheck`, `make test` and `npm --prefix web run build` passed after correcting import order and one overlong header line. 83 Python and 16 frontend tests passed. Known TestClient and Vite import warnings remain.
+
+Launched the owned demo via `.venv/bin/python -m uvicorn demo.widgets:app --app-dir backend --host 127.0.0.1 --port 18322` and the built app via `DDD_BACKEND_PORT=18321 DDD_DEMO_PORT=18322 make serve`. `DDD_LIVE_WIDGETS=1 DDD_E2E_BASE_URL=http://127.0.0.1:18321 npm --prefix web run test:e2e` passed all ten scenarios, including mock regressions. Repeated the three live-scan scenarios on the final restarted server. Chromium observed the DD001 404 and DD002 policy block, exact diffs, two fresh 200/integer-42 results, all three rendered examples corrected, and report entries with distinct base snapshots and runtime execution IDs. Scope is the local controlled fixture; B09 remains gated.
+
+## RELEASE-007 — 2026-12-09 (Asia/Kolkata)
+
+Human requested publication of the combined B07–B08 milestone by implementation step. Grouped backend repairs and verification, frontend review and browser coverage, and documentation separately. Pre-push lint, formatting, type checks, 83 Python tests and 16 frontend tests passed. The earlier browser walkthrough is recorded under BUILD-008. B09 awaits approval.
+
 ## Recording future sessions (template)
 
 For each material session capture: identifier, date/time zone, lifecycle stage and task; actual prompt or safe link; interface, actual model identifier, reasoning effort and selection rationale; capabilities used; expected and actual outcome; changed files, commands and verification; human intervention, rejected recommendations, limitations, commit SHA or uncommitted status, and lessons. Mark unknowns honestly and redact sensitive data. Stage coverage is established by real sessions, not empty directories. Candidate capabilities are optional, not a checklist to manufacture.
