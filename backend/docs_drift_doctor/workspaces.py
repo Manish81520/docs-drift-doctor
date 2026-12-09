@@ -10,7 +10,8 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict
 
-from docs_drift_doctor.detection import detect, digest
+from docs_drift_doctor.detection import Scan, detect, digest
+from docs_drift_doctor.execution import reproduce
 
 ROOT = Path(__file__).resolve().parents[2] / "fixtures/widgets"
 
@@ -25,10 +26,20 @@ class ScanFixture(BaseModel):
     snapshot_id: str
 
 
+class ExecuteFixture(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scan_id: str
+    example_id: str
+
+
 def workspace_routes() -> APIRouter:
     router = APIRouter(prefix="/api/v1")
     snapshot = ""
     files: dict[str, tuple[str, bytes]] = {}
+
+    active: Scan | None = None
+    scan_id = ""
+    running = False
 
     token = secrets.token_urlsafe(32)
     ports = (os.getenv("DDD_FRONTEND_PORT", "5173"), os.getenv("DDD_BACKEND_PORT", "8000"))
@@ -52,7 +63,9 @@ def workspace_routes() -> APIRouter:
 
     @router.post("/workspaces", status_code=201, dependencies=[Depends(authorize)])
     async def open_workspace(body: OpenFixture) -> dict[str, object]:
-        nonlocal snapshot, files
+        nonlocal snapshot, files, active
+        if running:
+            raise HTTPException(409, "Execution in progress")
         guide = f"{body.fixture_id}/quickstart.md"
         loaded = {}
         for name in (guide, "openapi.json"):
@@ -60,6 +73,7 @@ def workspace_routes() -> APIRouter:
             if path.resolve() != path or not path.is_file():
                 raise HTTPException(503, "Pinned fixture unavailable")
             loaded[uuid4().hex] = (name, path.read_bytes())
+        active = None
         files = loaded
         snapshot = uuid4().hex
         return {
@@ -80,16 +94,38 @@ def workspace_routes() -> APIRouter:
 
     @router.post("/scans", status_code=201, dependencies=[Depends(authorize)])
     async def scan(body: ScanFixture) -> dict[str, object]:
+        nonlocal active, scan_id
+        if running:
+            raise HTTPException(409, "Execution in progress")
         if not snapshot or body.snapshot_id != snapshot:
             raise HTTPException(409, "Snapshot expired. Reopen the fixture.")
         docs = dict(files.values())
         contract = docs.pop("openapi.json")
         result = detect(docs, contract)
+        active = result
+        scan_id = uuid4().hex
         return {
             "snapshot_id": snapshot,
-            "scan_id": uuid4().hex,
+            "scan_id": scan_id,
             **asdict(result),
             "finding_ids": [item.id for item in result.findings],
         }
+
+    @router.post("/executions", status_code=201, dependencies=[Depends(authorize)])
+    async def execute(body: ExecuteFixture) -> dict[str, object]:
+        nonlocal running
+        if running:
+            raise HTTPException(409, "Execution in progress")
+        if active is None or scan_id != body.scan_id:
+            raise HTTPException(409, "Scan expired. Rescan the fixture.")
+        row = next((item for item in active.results if item.id == body.example_id), None)
+        if row is None:
+            raise HTTPException(404, "Unknown example")
+        running = True
+        try:
+            evidence = await reproduce(row)
+            return {"scan_id": scan_id, "snapshot_id": snapshot, **asdict(evidence)}
+        finally:
+            running = False
 
     return router

@@ -2,8 +2,8 @@
 fastapi
 markdown-it-py
 uvicorn
-# Development and lock generation.
 httpx
+# Development and lock generation.
 pytest
 ruff
 mypy
