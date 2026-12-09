@@ -23,7 +23,7 @@ The frontend library supports CommonMark, GFM via a plugin and component overrid
 
 ## Modules and data flow
 
-These are modules in one package, not services or an extensibility framework. Except for `backend/docs_drift_doctor/api.py` and the initial `web/src` shell, names below are future Build destinations. Root `scripts/run.py` only supervises local development/built-app processes; it is not the future product CLI.
+These are modules in one package, not services or an extensibility framework. Except for `backend/docs_drift_doctor/api.py` and the initial `web/src` shell, names below are future Build destinations. Root `scripts/run.py` only supervises local development/built-app processes; it is separate from the product CLI.
 
 | Boundary | Responsibility | Must not do |
 | --- | --- | --- |
@@ -85,11 +85,12 @@ Routes below use `/api/v1`. JSON bodies reject unknown fields and are limited to
 | `POST /verifications` | `{patch_id, reviewed_diff_sha256, approve: true}` | `201`: Verification after checking hash and reconstructing candidate. Approval is local only. |
 | `POST /workspace/advance` | `{verification_id}` | `201`: new immutable snapshot using the passed candidate bytes; preserves completed evidence, invalidates old active scan/approval and returns a fresh scan. No disk write. |
 | `GET /patches/{id}/artifact?kind=diff\|markdown` | None | `200`: immutable attachment; no repository write. UI keeps verification status visible. |
+| `POST /checks` | `{snapshot_id}` | Local Protect runs the CLI validation engine on the current in-memory snapshot with execution enabled. The downloadable report retains the check and its exit code. |
 | `GET /report` | None | `200`: downloadable JSON containing current snapshot metadata and completed evidence, including limitations. |
 
 Errors: `{error: {code, message, retryable, details}}`, with safe field-level details. Use `400` malformed payload, `403` origin/token violation, `404` missing ID, `409` stale/busy/hash mismatch, `413` size limit, `422` unsupported requested input/invalid replacement and `500` unexpected failure with safe reference ID. A blocked example normally produces an execution record. No secrets or stack traces in errors.
 
-Intended CLI (not implemented or run): `python -m docs_drift_doctor check --root <input-root> --docs <relative.md> --openapi <relative.json> [--execute-demo] [--report <output.json>]`; repeat `--docs` for multiple files. Developer selects output path; documents cannot select it. Exit `0` only when requested checks pass, at least one supported request exists and no requested example is unresolved; `1` for supported drift/failed assertion; `2` for invalid input, unsupported `http` blocks, blocked required checks or infrastructure error. Exit `2` takes precedence over `1`; report both causes. Outside-extraction fences are reported as coverage limits, not failed requests. Omitting execution cannot produce runtime success.
+Implemented and exercised from the repository root with `PYTHONPATH=backend`: `python -m docs_drift_doctor check --root <input-root> --docs <relative.md> --openapi <relative.json> [--execute-demo] [--report <output.json>]`; repeat `--docs` for multiple files. Developer selects output path; documents cannot select it. Exit `0` only when requested checks pass, at least one supported request exists and no requested example is unresolved; `1` for supported drift/failed assertion; `2` for invalid input, unsupported `http` blocks, blocked required checks or infrastructure error. Exit `2` takes precedence over `1`; report both causes. Outside-extraction fences are reported as coverage limits, not failed requests. Omitting execution cannot produce runtime success.
 
 ## Controlled execution
 

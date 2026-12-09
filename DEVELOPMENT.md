@@ -2,7 +2,7 @@
 
 ## Progress and gate
 
-**U02 visuals approved by the human on 2026-12-07. B03 approved by the human. B04 approved. B05 approved. B06 accepted for continuation. Human authorized B07–B08 as one milestone. Delivered for review; await approval before B09.** The mock workflow remains separate from real fixture scans. The separate developer-owned Widgets app and pinned fixtures now establish a reproducible failing GET and its corrected response in FastAPI TestClient. The local detector now supplies static findings and source spans for the next integration step. See [B04 verification](evidence/SESSION_LOG.md#build-005--2026-12-07-asiakolkata).
+**Final approval gate, 2026-12-09.** The human approved B07–B08 and authorized the remaining required milestones. B09 is implemented and locally proven; its hosted Actions result awaits a human push. B10–B13 local acceptance checks passed. S14 runnable instructions and evidence are prepared for review. No publication, release or submission has been performed. [Final validation evidence](evidence/SESSION_LOG.md#release-008--2026-12-09-asiakolkata)
 
 The human moved U02 ahead of backend integration, selected the darker gradient palette and preserved the component split. See [prototype verification](evidence/SESSION_LOG.md#build-002--2026-12-07-asiakolkata) and [visual polish](evidence/SESSION_LOG.md#build-003--2026-12-07-asiakolkata). U02 pulls forward UI portions of B05/B12/B13. Their integration and evaluation work remains open. The original 98-hour baseline still awaits reforecast. P00 official materials, dates and available hours remain unresolved.
 
@@ -34,7 +34,7 @@ The human approved this priority/dependency plan; hours remain estimates, not me
 | B13 | Finish splash, honest initialization states and a clean setup/release path. | B02, B05, B12 | Splash uses genuine status with no artificial delay; a fresh local walkthrough starts and completes P0 without P1/P2. Verify documented steps and capture real results. | 4 | Coding, browser/terminal verification / medium |
 | S14 | Prepare runnable release and genuine lifecycle/model evidence, review outstanding limitations and submission checklist. | B09–B13; relevant stage approvals | Run fresh-install P0 walkthrough and real CI check; link actual stage artifacts, model/effort records, commit history and release; flag any missing official requirements. Human controls commits and publishing. | 6 | Review, evidence synthesis / medium |
 
-**Remaining critical path:** B07–B08 review → B09 → B10/B11/B12 → B13 → S14. P00 remains an external verification track and must be revisited before submission. B06/B07 are dependency-independent but performed sequentially by the solo developer. B10–B12 retain their listed dependencies and stage approvals can add calendar delay. Actual CI requires repository access and a human-controlled push; never claim it ran without a real run.
+**Remaining external steps:** final human review → publish the intended revision → record its actual Actions URL and result → verify official requirements and submit through the authorized channel.
 
 ## Optional backlog — start only after P0 acceptance
 
@@ -62,16 +62,11 @@ Each week budgets 30 focused hours; task estimates total 98 hours. Approval dela
 
 ## Decisions and submission checks
 
-The accepted Design package selects the P0 stack, local delivery, supported Markdown/OpenAPI subset, fixture/request boundary, data/API contracts, ephemeral state, patch review/verification and testing approach in [ARCHITECTURE.md](ARCHITECTURE.md). Visual tokens, responsiveness and interaction decisions belong only to [DESIGN.md](DESIGN.md). Only the B02 subset is demonstrated. P1 auth/runtime AI and all P2 implementation choices remain deferred; no paid API is authorized.
-
-The human approved the architecture/design for Build; the deliberately bounded request grammar and local trusted-demo threat model remain unchanged. Confirm actual available hours and workshop/deadline information when available. No additional architecture-choice workshop is required. Maintainer feedback, real-repository sample, competitor trials, parser/render compatibility, controlled execution and full product accessibility remain validation gaps. B02 has no runnable demo, CI run or documentation workflow yet; shell checks do not close those gaps.
-
-At B02/B03, prove the minimal local process/setup and pinned demo contract before adding UI detail. At B04/B05, prove CRLF/source mapping and unsupported handling before broadening extraction. At B07/B08, prove bad-patch rejection and successive repairs before optional integrations. At B12, review actual screens with Impeccable then Emil; the current specification critique is not a substitute. Keep B13's welcome/splash shell in mind from B02/B05, with real initialization/release verification completed at B13 rather than a late redesign.
-
-The baseline remains 98 task hours + 18 contingency + 4 unallocated; no elapsed hours or savings are inferred from delivering this specification. D01's 6-hour estimate now explicitly includes architecture and specification critique. Reforecast after the first runnable slice: if parser mapping, boundary tests or human review consume contingency, cut P1/P2 before reducing P0. Use plain controls, deterministic/human repairs and local delivery; do not add a database or general editor to solve an isolated integration issue.
+The local acceptance evidence covers both seeded repairs, controlled GET assertions, Protect exit codes, the frozen detector evaluation and a fresh-install browser run. The synthetic evaluation does not establish real-world accuracy, demand, or full accessibility conformance. Optional features remain deferred.
 
 - [ ] Confirm event rules, lifecycle names, judging, dates, eligibility and submission format against official material.
 - [ ] Public repository, meaningful human-controlled commits, and repository-level AGENTS.md.
-- [ ] Genuine Codex Evidence Pack covering required lifecycle stages and actual models/effort; record actual verification, not planned checks.
-- [ ] Live URL or runnable release with reproducible steps, test/CI results and known limitations.
+- [x] Prepare session and model records. Check official stage names and any missing model/effort metadata before submission.
+- [x] Prepare and verify a runnable local release from a clean copy.
+- [ ] Publish the reviewed revision and attach the corresponding hosted Actions result.
 - [ ] Review final submission against official requirements, without fabricated claims.

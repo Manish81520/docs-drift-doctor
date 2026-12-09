@@ -8,7 +8,7 @@ The intended workflow is **Detect → Reproduce → Repair → Verify → Protec
 
 ## Current status
 
-Open **Open broken Widget fixture** or **Open clean Widget fixture**, then **Scan fixture**. The local backend reads pinned Markdown and OpenAPI bytes, runs the B04 detector and returns static contract evidence. Select an inline annotation or a Diagnostics entry to inspect its source and contract location. The source view preserves request line numbers. With the separate Widgets service running, use **Reproduce** in the Inspector for live request evidence. Choose **Review correction** to inspect the proposal origin and complete diff. **Edit replacement** revokes the current review and lets you generate a human-authored diff. Review the exact change, then choose **Approve and verify**. A passing result enables **Use verified version**, which advances the in-memory workspace and refreshes its findings. Repeat for the remaining finding. Download the candidate or diff from the review dialog, or use **Export evidence** in the Inspector. Opening a different fixture or restarting the service clears the workspace history. Protect remains pending.
+Open **Open broken Widget fixture** or **Open clean Widget fixture**, then **Scan fixture**. The local backend reads pinned Markdown and OpenAPI bytes, runs the B04 detector and returns static contract evidence. Select an inline annotation or a Diagnostics entry to inspect its source and contract location. The source view preserves request line numbers. With the separate Widgets service running, use **Reproduce** in the Inspector for live request evidence. Choose **Review correction** to inspect the proposal origin and complete diff. **Edit replacement** revokes the current review and lets you generate a human-authored diff. Review the exact change, then choose **Approve and verify**. A passing result enables **Use verified version**, which advances the in-memory workspace and refreshes its findings. Repeat for the remaining finding. Download the candidate or diff from the review dialog, or use **Export evidence** in the Inspector. Opening a different fixture or restarting the service clears the workspace history. Select **Protect → Run local validation** to check the current snapshot again, including fresh bounded GETs. Export the JSON evidence. GitHub Actions runs separately on push.
 
 **Open demo workspace** still opens the separate mock workflow for simulated reproduction, repair, verification and CI. Service status checks backend availability. See [DEVELOPMENT.md](DEVELOPMENT.md) for the current gate.
 
@@ -50,6 +50,21 @@ Defaults work without `.env`. To customize, create or edit a root `.env` using t
 | `DDD_LOG_LEVEL` | `info` | Uvicorn: critical/error/warning/info/debug |
 
 If a port is occupied, stop its known owner or select a different port (1024–65535); do not kill processes indiscriminately. If disconnected, inspect the startup terminal and retry. HTTP errors or malformed health payloads show “Connection error”, never success. A permission-denied bind inside a restricted tool sandbox requires permission to run local servers; it is not proof another process owns the port. Both services bind only to `127.0.0.1`; do not expose this single-user build publicly.
+
+## Runnable release and validation
+
+From a clean checkout, run `make install && make build`. Start the owned Widgets service using the command above in one terminal and run `make serve` in another. Open the URL printed by the runner. Choose the broken fixture, scan, reproduce and review each finding, approve and verify, then use each verified version. Finish with Protect. Stop both processes with Ctrl+C in their respective terminals. The broken and clean guides on disk remain reproducible inputs.
+
+To validate from the repository root using the same check as Protect:
+
+```sh
+PYTHONPATH=backend .venv/bin/python -m docs_drift_doctor check \
+  --root fixtures/widgets --docs clean/quickstart.md --openapi openapi.json --execute-demo
+```
+
+Omit `--execute-demo` for static checks. Repeat `--docs` for multiple guides. Add `--report path.json` to create a new report file. Exit **0** means the requested checks passed, **1** indicates drift or a failed assertion, and **2** indicates incomplete checks, blocked execution or invalid inputs. A static clean check supplies no execution evidence. Runtime mode requires the pinned Widgets contract and only permits the exact fixture requests.
+
+[The check workflow](.github/workflows/validate.yml) exercises clean and drifted cases. For reviewer evidence, see the [milestone and submission status](DEVELOPMENT.md), [session records](evidence/SESSION_LOG.md) and [model usage](evidence/MODEL_USAGE.csv). To include the real fixture walkthroughs in the browser suite against an already running app and demo, use `DDD_LIVE_WIDGETS=1 DDD_E2E_BASE_URL=http://127.0.0.1:8000 npm --prefix web run test:e2e` (substitute the printed app URL).
 
 ## Verification
 
@@ -94,4 +109,4 @@ make build
 make serve
 ```
 
-Open [the built app](http://127.0.0.1:8000/). FastAPI serves both generated assets and API; no Vite server is involved. Ctrl+C stops it. If port 8001 is occupied, select a free port for the demo and export the same numeric `DDD_DEMO_PORT` in the application terminal before starting Docs Drift Doctor. A missing or mismatched demo produces a preflight error. This is a local runnable foundation, not a hardened public deployment or completed P0 release.
+Open [the built app](http://127.0.0.1:8000/). FastAPI serves both generated assets and API; no Vite server is involved. Ctrl+C stops it. If port 8001 is occupied, select a free port for the demo and export the same numeric `DDD_DEMO_PORT` in the application terminal before starting Docs Drift Doctor. A missing or mismatched demo produces a preflight error. This release targets one developer on numeric loopback.
