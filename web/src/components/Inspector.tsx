@@ -45,6 +45,8 @@ export function Inspector({ wf, workspace }: InspectorProps) {
             <p>{wf.finding.detail}</p><code className="request-line">{wf.finding.contract}</code>
             <button className="inline-link" onClick={() => wf.selectFile('openapi.json')}>Open contract file</button>
           </> : <p>{!wf.scanned ? 'Scan the pinned fixture.' : workspace.findings.length ? 'Select a finding to inspect its evidence.' : workspace.limitations?.length ? 'Scan inconclusive.' : 'No contract drift found.'}</p>}
+          {wf.finding && <button className="primary" disabled={!!wf.busy} onClick={()=>void wf.repair()}>Review correction</button>}
+          {wf.scanned && <a href="/api/v1/report" download="workspace-evidence.json">Export evidence</a>}
           {workspace.limitations?.map(note => <p key={note}>{note}</p>)}
           {workspace.examples?.filter(item => !wf.finding || item.id === wf.finding.id).map(item =>
             <button className="quiet" key={item.id} disabled={!!wf.busy}

@@ -7,9 +7,9 @@ type ScanResponse = { scan_id: string; snapshot_id: string; results: Row[]; inco
 
 let session = ''
 
-async function api<T>(route: string, body?: object): Promise<T> {
+async function api<T>(route: string, body?: object, method = 'POST'): Promise<T> {
   const response = await fetch('/api/v1/' + route, body ? {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-DDD-Session': session }, body: JSON.stringify(body),
+    method, headers: { 'Content-Type': 'application/json', 'X-DDD-Session': session }, body: JSON.stringify(body),
   } : {})
   if (!response.ok) throw new Error(response.status === 409 ? 'Snapshot expired. Reopen the fixture.' : 'Fixture request failed. Check the local service and retry.')
   return response.json()
@@ -28,6 +28,10 @@ export async function openFixture(id: 'broken'|'clean'): Promise<Workspace> {
 export async function scanFixture(snapshot: string) {
   const scan = await api<ScanResponse>('scans', {snapshot_id: snapshot})
   if (scan.snapshot_id !== snapshot) throw new Error('Snapshot changed. Reopen the fixture.')
+  return scanView(scan)
+}
+
+function scanView(scan: ScanResponse) {
   const findings: Finding[] = []
   const limitations: string[] = []
   for (const row of scan.results) {
@@ -57,4 +61,19 @@ export type RuntimeEvidence = {
 }
 export function executeFixture(scanId: string, exampleId: string) {
   return api<RuntimeEvidence>('executions', {scan_id:scanId, example_id:exampleId})
+}
+
+export type Patch = {example_id:string; scan_id:string; patch_id:string; diff:string; diff_sha256:string; candidate_hash:string; replacement:string; origin:'fixture'|'human'}
+export type Verified = {verification_id:string; status:'passed'|'failed'|'inconclusive'; static_check?:string; reason:string; runtime?:RuntimeEvidence}
+export function proposePatch(scan_id:string, example_id:string, replacement?:string) {
+  return api<Patch>('patches',{scan_id,example_id,origin:replacement===undefined?'fixture':'human',replacement_line:replacement})
+}
+export function revokePatch(id:string) { return api('patches/'+id, {}, 'DELETE') }
+export function verifyPatch(p:Patch) {
+  return api<Verified>('verifications',{patch_id:p.patch_id,reviewed_diff_sha256:p.diff_sha256,approve:true})
+}
+export async function advancePatch(v:Verified, workspace:Workspace):Promise<Workspace> {
+  const result=await api<{snapshot_id:string;scan:ScanResponse;path:string;source:string}>('workspace/advance',{verification_id:v.verification_id})
+  return {...workspace,...scanView(result.scan), snapshot:result.snapshot_id,
+    files:workspace.files.map(f=>f.path===result.path?{...f,content:result.source}:f)}
 }

@@ -28,6 +28,25 @@ export function RepairModal({ wf, finding, file }: RepairModalProps) {
     .map((line, index) => (index === finding.line - 1 ? wf.draft : line))
     .join('\n')
 
+  if (wf.workspace?.snapshot) return <Modal title="Review documentation repair" wide returnFocus={wf.repairReturnFocus} onClose={()=>{if (!busy) wf.setModal(null)}}>
+    <div className="repair-meta">{finding.file} · line {finding.line} <span className="mock-label">{wf.proposal?.origin ?? 'Human draft'}</span></div>
+    {wf.proposal ? <>
+      <pre className="repair-diff">{wf.proposal.diff}</pre>
+      <button className="quiet" disabled={busy} onClick={()=>void wf.revisePatch()}>Edit replacement</button>
+      <a download href={`/api/v1/patches/${wf.proposal.patch_id}/artifact?kind=diff`}>Download diff</a>{' · '}
+      <a download href={`/api/v1/patches/${wf.proposal.patch_id}/artifact?kind=markdown`}>Download candidate</a>
+      <label className="checkbox-label"><input type="checkbox" checked={wf.approved} disabled={busy || !!wf.checked} onChange={e=>wf.approve(e.target.checked)}/>I reviewed this exact documentation change.</label>
+    </> : <><label htmlFor="replacement">Replacement request</label><input id="replacement" className="code-input" value={wf.draft} disabled={busy} onChange={e=>wf.editDraft(e.target.value)}/>
+      <button className="secondary" disabled={busy} onClick={()=>void wf.revisePatch()}>Generate revised diff</button></>}
+    {wf.checked && <section role="status"><h3>Verification {wf.checked.status}</h3><p>{wf.checked.static_check}</p><p>{wf.checked.reason}</p>
+      {wf.checked.runtime && <p>{wf.checked.runtime.method} {wf.checked.runtime.path} · HTTP {wf.checked.runtime.status_code} · {wf.checked.runtime.assertions.map(a=>a.name+' '+a.observed).join(' · ')}</p>}</section>}
+    {wf.error && <p role="alert">{wf.error}</p>}
+    <p>Approval applies to this diff and base snapshot. Changes stay in memory.</p>
+    <div className="modal-actions"><button disabled={busy} onClick={()=>wf.setModal(null)}>Close review</button>
+      {wf.checked?.status==='passed' ? <button className="primary" disabled={busy} onClick={()=>void wf.useCandidate()}>Use verified version</button> :
+      <button className="primary" disabled={busy || !wf.proposal || !wf.approved} onClick={()=>void wf.reviewCandidate()}>{wf.busy || 'Approve and verify'}</button>}</div>
+  </Modal>
+
   return (
     <Modal
       title="Review documentation repair"

@@ -78,10 +78,16 @@ export function App() {
           <>
             <WorkspaceHeader
               real={!!workspace.snapshot}
+              canRepair={!!wf.finding}
+              canReview={!!wf.proposal && wf.proposal.example_id===wf.finding?.id && workspace.scanId===wf.proposal.scan_id}
               repoName={workspace.name}
               stage={wf.stage}
               busy={!!busy}
-              onStage={wf.goToStage}
+              onStage={stage => {
+                if (workspace.snapshot && stage==='repair') void wf.repair()
+                else if (workspace.snapshot && stage==='verify') wf.setModal('repair')
+                else wf.goToStage(stage)
+              }}
               onSwitchDemo={() => wf.navigate('welcome')}
             />
 

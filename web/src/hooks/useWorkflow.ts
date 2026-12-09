@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_FILE, isMobile } from '../lib/constants'
-import { executeFixture, type RuntimeEvidence, openFixture, scanFixture } from '../lib/scanProvider'
+import { advancePatch, proposePatch, revokePatch, verifyPatch, type Patch, type Verified, executeFixture, type RuntimeEvidence, openFixture, scanFixture } from '../lib/scanProvider'
 import { mockProvider } from '../prototype/provider'
 import type { Execution, Finding, Scenario, Stage, Verification, Workspace } from '../prototype/types'
 import { downloadReport } from '../lib/report'
@@ -58,6 +58,8 @@ export function useWorkflow() {
   // ---------------------------------------------------------------------------
   // Repair review state (needed by verify/apply, so it lives here)
   // ---------------------------------------------------------------------------
+  const [proposal,setProposal] = useState<Patch|null>(null)
+  const [checked,setChecked] = useState<Verified|null>(null)
   const [draft, setDraft] = useState('')                        // proposed request line
   const [approved, setApproved] = useState(false)               // "I reviewed" checkbox
   const [verification, setVerification] = useState<Verification | null>(null)
@@ -268,6 +270,16 @@ export function useWorkflow() {
 
   /** Stage 3 — Repair: fetch a proposed patch and open the review modal. */
   async function repair() {
+    if (workspace?.scanId && finding) {
+      repairTrigger.current = document.activeElement as HTMLElement
+      const id = workspace.scanId
+      await perform('Preparing documentation diff…', async () => {
+        const patch = await proposePatch(id,finding.id)
+        setProposal(patch); setDraft(patch.replacement); setChecked(null); setApproved(false)
+        setStage('repair'); setModal('repair')
+      })
+      return
+    }
     if (workspace?.snapshot || !finding) return
     repairTrigger.current = document.activeElement as HTMLElement
     await perform('Preparing fixture-authored patch…', async () => {
@@ -328,6 +340,32 @@ export function useWorkflow() {
     setNotice('Documentation updated in memory only. No repository files were changed.')
   }
 
+  async function revisePatch() {
+    if (!workspace?.scanId || !finding) return
+    const scanId=workspace.scanId
+    await perform('Updating review…',async()=>{
+      if (proposal) {
+        await revokePatch(proposal.patch_id)
+        setProposal(null); setChecked(null); setApproved(false)
+      } else {
+        setProposal(await proposePatch(scanId,finding.id,draft))
+      }
+    })
+  }
+  async function reviewCandidate() {
+    if (!approved || !proposal) return
+    await perform('Verifying candidate…',async()=>{setChecked(await verifyPatch(proposal)); setStage('verify')})
+  }
+  async function useCandidate() {
+    if (!workspace || checked?.status!=='passed' || !approved) return
+    await perform('Advancing snapshot…',async()=>{
+      setWorkspace(await advancePatch(checked,workspace))
+      setRuntime(null); setSelected(null); setChecked(null); setProposal(null); setApproved(false)
+      setModal(null); setStage('detect'); setMobileEvidence(false); setView('document')
+      setNotice('Verified documentation loaded in memory.')
+    })
+  }
+
   /** Stage 5 — Protect: simulated CI run on the current in-memory docs. */
   async function runProtection() {
     if (workspace?.snapshot) return
@@ -357,7 +395,7 @@ export function useWorkflow() {
     screen, view, source, stage, mobileEvidence, modal,
     workspace, scenario, filePath, selected, scanned, resolved, protection,
     fileFilter, ruleFilter, busy, error, notice,
-    draft, approved, verification,
+    draft, approved, verification, proposal, checked, revisePatch, reviewCandidate, useCandidate,
     // derived
     finding, file, remaining, execution, verified,
     repairReturnFocus,
