@@ -3,7 +3,7 @@ import type { DocFile, Finding, Workspace } from '../prototype/types'
 type Row = { id: string; file: string; file_hash: string; contract_hash: string
   example: { fence: [number, number]; request: [number, number] | null; text: string }
   evidence: { status: 'DD001'|'DD002'|'contract_match'|'unsupported'|'inconclusive'; reason: string; pointer: string; allowed_methods: string[]; candidates: string[] } }
-type ScanResponse = { snapshot_id: string; results: Row[]; inconclusive: boolean }
+type ScanResponse = { scan_id: string; snapshot_id: string; results: Row[]; inconclusive: boolean }
 
 let session = ''
 
@@ -43,5 +43,18 @@ export async function scanFixture(snapshot: string) {
     }
   }
   if (scan.inconclusive && !limitations.length) limitations.push('Inconclusive scan: no supported examples.')
-  return {findings, limitations}
+  return {findings, limitations, scanId: scan.scan_id, examples: scan.results.map(row => ({
+    id: row.id, label: `Line ${row.example.request?.[0] ?? row.example.fence[0]} · ${row.example.text}`,
+  }))}
+
+}
+
+export type RuntimeEvidence = {
+  example_id: string; execution_id: string; status: 'passed'|'failed'|'blocked'|'error'
+  method: string|null; path: string|null; status_code: number|null; body: string
+  phase: string; reason: string; duration_ms: number; truncated: boolean
+  assertions: {name: string; passed: boolean; observed: string|number}[]
+}
+export function executeFixture(scanId: string, exampleId: string) {
+  return api<RuntimeEvidence>('executions', {scan_id:scanId, example_id:exampleId})
 }

@@ -46,7 +46,16 @@ export function Inspector({ wf, workspace }: InspectorProps) {
             <button className="inline-link" onClick={() => wf.selectFile('openapi.json')}>Open contract file</button>
           </> : <p>{!wf.scanned ? 'Scan the pinned fixture.' : workspace.findings.length ? 'Select a finding to inspect its evidence.' : workspace.limitations?.length ? 'Scan inconclusive.' : 'No contract drift found.'}</p>}
           {workspace.limitations?.map(note => <p key={note}>{note}</p>)}
-          <p className="fine-print">Runtime unverified.</p>
+          {workspace.examples?.filter(item => !wf.finding || item.id === wf.finding.id).map(item =>
+            <button className="quiet" key={item.id} disabled={!!wf.busy}
+              onClick={() => void wf.reproduceFixture(item.id)}>Reproduce {item.label}</button>)}
+          {wf.runtime ? <section aria-label="Runtime evidence" className="evidence-section">
+            <h3>Reproduction {wf.runtime.status}</h3><p>{wf.runtime.reason}</p>
+            {wf.runtime.path && <code>{wf.runtime.method} {wf.runtime.path} · {wf.runtime.status_code ?? 'No response'}</code>}
+            {wf.runtime.body && <pre>{wf.runtime.body}</pre>}
+            <ul>{wf.runtime.assertions.map(a => <li key={a.name}>{a.name}: {String(a.observed)} · {a.passed ? 'Pass' : 'Fail'}</li>)}</ul>
+            <small>{wf.runtime.duration_ms} ms · {wf.runtime.execution_id}</small>
+          </section> : <p className="fine-print">Runtime unverified.</p>}
         </> : wf.stage === 'protect' ? (
           <ProtectPanel wf={wf} workspace={workspace} />
         ) : !wf.scanned ? (

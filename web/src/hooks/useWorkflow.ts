@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_FILE, isMobile } from '../lib/constants'
-import { openFixture, scanFixture } from '../lib/scanProvider'
+import { executeFixture, type RuntimeEvidence, openFixture, scanFixture } from '../lib/scanProvider'
 import { mockProvider } from '../prototype/provider'
 import type { Execution, Finding, Scenario, Stage, Verification, Workspace } from '../prototype/types'
 import { downloadReport } from '../lib/report'
@@ -34,6 +34,7 @@ export function useWorkflow() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null)
   const [scenario, setScenario] = useState<Scenario>('drifted')
   const [filePath, setFilePath] = useState(DEFAULT_FILE)
+  const [runtime, setRuntime] = useState<RuntimeEvidence | null>(null)
   const [selected, setSelected] = useState<string | null>(null) // selected finding id
   const [scanned, setScanned] = useState(false)
   const [resolved, setResolved] = useState<string[]>([])        // finding ids repaired in memory
@@ -130,6 +131,7 @@ export function useWorkflow() {
   async function openDemo(name?: string, fixture?: 'broken'|'clean') {
     if (busy || (workspace && fixture && !window.confirm('Replace the current workspace?'))) return
     await perform(fixture ? 'Loading pinned fixture…' : 'Loading mock repository…', async () => {
+      setRuntime(null)
       setWorkspace(null)
       setScanned(false)
       setSelected(null)
@@ -161,6 +163,7 @@ export function useWorkflow() {
   /** Selects a finding: opens its file and shows its evidence. */
   function selectFinding(item: Finding) {
     if (busy) return
+    setRuntime(null)
     setSelected(item.id)
     setFilePath(item.file)
     setStage('detect')
@@ -192,7 +195,7 @@ export function useWorkflow() {
 
   /** Jumps to a workflow stage (mobile also shows the inspector). */
   function goToStage(next: Stage) {
-    if (busy || (workspace?.snapshot && next !== 'detect')) return
+    if (busy || (workspace?.snapshot && next !== 'detect' && next !== 'reproduce')) return
     setStage(next)
     setMobileEvidence(isMobile())
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.inspector')?.focus())
@@ -225,7 +228,8 @@ export function useWorkflow() {
       if (workspace.snapshot) {
         setScanned(false)
         setSelected(null)
-        setWorkspace({...workspace, findings: [], limitations: []})
+        setRuntime(null)
+        setWorkspace({...workspace, findings: [], limitations: [], scanId: undefined, examples: []})
         const report = await scanFixture(workspace.snapshot)
         setWorkspace({...workspace, ...report})
         setScanned(true)
@@ -250,6 +254,15 @@ export function useWorkflow() {
       const result = await mockProvider.execute(finding)
       setExecutions((current) => ({ ...current, [finding.id]: result }))
       setNotice(`Simulated execution ${result.status}. No request was sent.`)
+    })
+  }
+
+  async function reproduceFixture(id: string) {
+    if (!workspace?.scanId || busy) return
+    setRuntime(null)
+    setStage('reproduce')
+    await perform('Checking local example…', async () => {
+      setRuntime(await executeFixture(workspace.scanId!, id))
     })
   }
 
@@ -352,7 +365,7 @@ export function useWorkflow() {
     setScreen, setView, setSource, setModal, setScenario, setFileFilter, setRuleFilter, setError,
     // actions
     navigate, openDemo, selectFinding, selectFile, goToStage, closeEvidence, nextFinding,
-    scan, reproduce, repair, editDraft, approve, verify, applyRepair, runProtection, exportReport,
+    scan, reproduce, reproduceFixture, runtime, repair, editDraft, approve, verify, applyRepair, runProtection, exportReport,
   }
 }
 

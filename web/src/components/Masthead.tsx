@@ -35,7 +35,7 @@ export function Masthead({ real, busy, mobileEvidence, onHome, onServiceStatus }
       {/* ---------- Simulation banner ---------- */}
       <div className="simulation-bar">
         <span className="simulation-dot" />
-        {real ? 'Local contract scan' : 'Simulation mode'} <span>— no repositories, API examples or CI jobs are executed.</span>
+        {real ? 'Local contract scan' : 'Simulation mode'} <span>{real ? '— reproduction uses the local Widgets demo.' : '— no repositories, API examples or CI jobs are executed.'}</span>
       </div>
     </>
   )
