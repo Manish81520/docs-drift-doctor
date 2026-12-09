@@ -232,7 +232,7 @@ B07–B08 approved. Human authorized B09–B13 and S14 only, with publication, r
 
 ## RELEASE-009 — 2026-12-09 (Asia/Kolkata)
 
-Human authorized committing and pushing the local release milestones to main. Rechecked lint, formatting, type checks, 87 Python tests and 16 frontend tests before publication. The clean-copy browser results belong to RELEASE-008.
+Human authorized committing and pushing the local release milestones to main. Rechecked lint, formatting, type checks, 87 Python tests and 16 frontend tests before publication. The clean-copy browser results belong to RELEASE-008. Published implementation revision `b201f56` to main. The [hosted Protect job](https://github.com/Manish81520/docs-drift-doctor/actions/runs/48231582237) completed successfully, including hash-locked installation and the clean/drifted fixture checks.
 
 ## Recording future sessions (template)
 

@@ -2,7 +2,7 @@
 
 ## Progress and gate
 
-**Final approval gate, 2026-12-09.** The human approved B07–B08 and authorized the remaining required milestones. B09 is implemented and locally proven; its hosted Actions result awaits a human push. B10–B13 local acceptance checks passed. S14 runnable instructions and evidence are prepared for review. No publication, release or submission has been performed. [Final validation evidence](evidence/SESSION_LOG.md#release-008--2026-12-09-asiakolkata)
+**Final approval gate, 2026-12-09.** The human approved B07–B08 and authorized the remaining required milestones. B09 passed locally and on [GitHub Actions at b201f56](https://github.com/Manish81520/docs-drift-doctor/actions/runs/48231582237). B10–B13 local acceptance checks passed. S14 runnable instructions and evidence are prepared for review. The implementation is published on main. Contest release and submission remain under human control. [Final validation evidence](evidence/SESSION_LOG.md#release-008--2026-12-09-asiakolkata)
 
 The human moved U02 ahead of backend integration, selected the darker gradient palette and preserved the component split. See [prototype verification](evidence/SESSION_LOG.md#build-002--2026-12-07-asiakolkata) and [visual polish](evidence/SESSION_LOG.md#build-003--2026-12-07-asiakolkata). U02 pulls forward UI portions of B05/B12/B13. Their integration and evaluation work remains open. The original 98-hour baseline still awaits reforecast. P00 official materials, dates and available hours remain unresolved.
 
@@ -34,7 +34,7 @@ The human approved this priority/dependency plan; hours remain estimates, not me
 | B13 | Finish splash, honest initialization states and a clean setup/release path. | B02, B05, B12 | Splash uses genuine status with no artificial delay; a fresh local walkthrough starts and completes P0 without P1/P2. Verify documented steps and capture real results. | 4 | Coding, browser/terminal verification / medium |
 | S14 | Prepare runnable release and genuine lifecycle/model evidence, review outstanding limitations and submission checklist. | B09–B13; relevant stage approvals | Run fresh-install P0 walkthrough and real CI check; link actual stage artifacts, model/effort records, commit history and release; flag any missing official requirements. Human controls commits and publishing. | 6 | Review, evidence synthesis / medium |
 
-**Remaining external steps:** final human review → publish the intended revision → record its actual Actions URL and result → verify official requirements and submit through the authorized channel.
+**Remaining external steps:** final human review → verify official requirements and submit through the authorized channel.
 
 ## Optional backlog — start only after P0 acceptance
 
@@ -68,5 +68,5 @@ The local acceptance evidence covers both seeded repairs, controlled GET asserti
 - [ ] Public repository, meaningful human-controlled commits, and repository-level AGENTS.md.
 - [x] Prepare session and model records. Check official stage names and any missing model/effort metadata before submission.
 - [x] Prepare and verify a runnable local release from a clean copy.
-- [ ] Publish the reviewed revision and attach the corresponding hosted Actions result.
+- [x] Publish the implementation revision and attach the corresponding hosted Actions result.
 - [ ] Review final submission against official requirements, without fabricated claims.
