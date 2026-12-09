@@ -1,0 +1,32 @@
+{
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {}
+    },
+    "/inventory": {
+      "get": {},
+      "post": {}
+    },
+    "/inventory/{id}": {
+      "get": {},
+      "delete": {}
+    },
+    "/inventory/new": {
+      "put": {}
+    },
+    "/inventory/{id}/notes": {
+      "get": {},
+      "post": {}
+    },
+    "/health/": {
+      "get": {}
+    },
+    "/x/{id}": {
+      "get": {}
+    },
+    "/{group}/z": {
+      "get": {}
+    }
+  }
+}
